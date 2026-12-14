@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Habitat sections</title>
+<style>
+body{margin:0;font:14px/1.5 var(--font-sans,system-ui);color:var(--foreground,inherit)}nav,main{display:flex;align-items:center;gap:10px}nav{gap:4px}button{font:inherit;flex:1;padding:7px 0;border:1px solid var(--border,#aaa);border-radius:6px;color:inherit;background:transparent;cursor:pointer}button[aria-pressed=true]{background:var(--foreground,#234);color:var(--background,white)}svg{width:55%;max-width:390px}aside{flex:1}small{display:block;letter-spacing:1.4px;font-size:11px;margin:6px 0}i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px}p{margin:10px 0} @media(max-width:510px){main{display:block}svg{width:100%;display:block;margin:auto}button{font-size:12px}}
+</style>
+<small>FORWARD &nbsp; → &nbsp; AFT &nbsp; / &nbsp; SELECT A CROSS SECTION</small>
+<nav><button>Command</button><button>Commons</button><button>Food district</button><button>Works</button></nav>
+<main><svg viewBox="-180 -180 360 360" role="img" aria-label="End view of a rotating habitat, with daylight from the center and partial decks along the inner wall"></svg><aside aria-live="polite"></aside></main>
+<script>
+const areas=[
+['Observation gardens','Bridge and command','Crew housing','Transit',['A lift connects the command galleries to the axial spine.']],
+['Public parks','Market halls','Apartments','Schools',['Terraced homes overlook open parks. Schools sit above the market.']],
+['Orchards and fields','Food processing','Housing','Market and tram',['Half the circumference stays open to daylight. On the other side, housing and a market rise above the processing halls.']],
+['Water gardens','Machine shops','Repair docks','Crew quarters',['Workshops occupy the hull. Crew quarters face the gardens across the open center.']]];
+const colors=['#56ad83','#cd8750','#658fd0','#a47aca'];
+function show(n){
+const a=areas[n],point=(r,d)=>[r*Math.cos(d*Math.PI/180),r*Math.sin(d*Math.PI/180)];
+let s='<circle r="168" fill="#101f30" stroke="#708194" stroke-width="5"/>';
+function arc(r,b,e,c,w){s+='<path fill="none" stroke="'+c+'" stroke-width="'+w+'" d="M'+point(r,b)+' A'+r+' '+r+' 0 0 1 '+point(r,e)+'"/>'}
+for(let d=0;d<360;d+=15)s+='<path stroke="#f8da80" opacity=".26" d="M'+point(22,d)+' L'+point(d>90&&d<270?139:80,d)+'"/>';
+let split=[208,235,270,165][n];
+arc(151,91,split-1,colors[0],24);arc(151,split+1,(split+450)/2,colors[1],24);arc(151,(split+450)/2,449,colors[1],24);
+for(let r of [125,102]){arc(r,split+7,345,colors[2],17);arc(r,358,428,colors[3],17)}
+s+='<circle r="23" fill="#ffda78" opacity=".24"/><circle r="14" fill="#ffdf83"/><circle r="7" fill="#fff9d7"/>';
+document.querySelector('svg').innerHTML=s;
+document.querySelector('aside').innerHTML='<b>End view · '+document.querySelectorAll('button')[n].textContent+'</b><p>'+a.slice(0,4).map((t,i)=>'<i style="background:'+colors[i]+'"></i>'+t).join('<br>')+'<br><i style="background:#ffda78"></i>Axial sun</p>'+a[4]+'<p>Up is toward the center.</p>';
+document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n))}
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>show(i));show(2)
+</script></html>

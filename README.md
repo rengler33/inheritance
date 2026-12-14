@@ -4,6 +4,18 @@ A first-person game about living aboard a generation ship. The player is a resid
 
 The ship should feel like several distinct places sharing one infrastructure. Garden districts, busy residential neighborhoods, industrial workplaces and forgotten decks all connect. The bridge and command center are places the player can visit in person.
 
+## Cylindrical habitat
+
+[Explore four example cross sections](habitat.html). The layouts are illustrative. Districts can overlap and change shape along the ship.
+
+- **Forward to aft** gives each stretch of the ship a recognizable character. An axial rail line connects the districts.
+- **Around the circumference** uses independently sized sectors. A farm can share a cross section with processing halls, homes and a market. A tram follows the curve between them.
+- **Toward the core** is up. Floors form terraces and partial decks. A lift can take a worker from a packing hall to a home above it. In a rotating habitat, apparent gravity decreases toward the axis.
+- **Daylight** comes from a proposed luminous spine along the axis. Open fields face the spine directly. Gaps between decks admit light to lower streets. Covered rooms need local lighting. Reserve a transit passage inside the spine and put the light on its exterior.
+
+Prototype the transition from sunlit fields to a shaded processing hall, then ride up to a balcony and locate the same fields across the cylinder. Check that upper decks cast believable shadows and the route to the bridge stays clear.
+
+
 ## Proposed Mac setup
 
 Target the M3 Max MacBook Pro with 48 GB unified memory. Inventory existing apps and free space before installing anything.
