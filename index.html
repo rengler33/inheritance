@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <link rel="icon" href="data:," /><title>Inheritance · Habitat explorer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #18232c;
+      color: white;
+      font: 14px system-ui;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas:active {
+      cursor: grabbing;
+    }
+    #hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        #06121f77,
+        transparent 18%,
+        transparent 75%,
+        #04101caa
+      );
+      text-shadow: 0 2px 6px #0008;
+    }
+    header,
+    footer,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    header,
+    footer {
+      position: absolute;
+      left: 3vw;
+      right: 3vw;
+      justify-content: space-between;
+    }
+    header {
+      top: 4vh;
+      text-transform: uppercase;
+      font: 600 12px system-ui;
+      letter-spacing: 0.32em;
+    }
+    footer {
+      bottom: 4vh;
+    }
+    #mode {
+      font: 12px monospace;
+      letter-spacing: 0.14em;
+    }
+    #mode:before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #baf4dd;
+      margin-right: 10px;
+      box-shadow: 0 0 9px #a7ffde;
+    }
+    small {
+      font: 11px monospace;
+      letter-spacing: 0.18em;
+      color: #ffdfab;
+      text-transform: uppercase;
+    }
+    h1 {
+      font: 400 clamp(24px, 2.5vw, 40px) system-ui;
+      letter-spacing: -0.04em;
+      margin: 4px 0 0;
+    }
+    nav {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    kbd {
+      font: 12px monospace;
+      padding: 4px 7px;
+      background: #11223055;
+      border: 1px solid #fff7;
+      border-radius: 5px;
+      margin-right: 5px;
+    }
+    #dot {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 0 3px #111;
+    }
+    @media (max-width: 900px) {
+      footer {
+        align-items: start;
+        flex-direction: column;
+      }
+      nav {
+        gap: 12px;
+        font-size: 11px;
+      }
+    }
+    #travel {
+      color: white;
+      background: #0d1b24f5;
+      width: min(460px, 94vw);
+      border: 1px solid #ffffff38;
+      border-radius: 18px;
+      padding: 0;
+      box-shadow: 0 22px 80px #0007;
+      max-height: 92dvh;
+    }
+    #travel::backdrop {
+      background: #04121e26;
+    }
+    #travel section {
+      padding: 22px;
+    }
+    #travel .row,
+    .help {
+      display: flex;
+      justify-content: space-between;
+    }
+    #travel h2 {
+      font: 400 31px system-ui;
+      letter-spacing: -0.04em;
+      margin: 0 0 18px;
+    }
+    #travel button {
+      cursor: pointer;
+      color: inherit;
+      background: transparent;
+      border: 1px solid transparent;
+    }
+    .close {
+      font: 26px system-ui;
+      line-height: 1.1;
+      border-radius: 6px;
+    }
+    #rail-status {
+      position: absolute;
+      top: 10vh;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0b1c25e6;
+      border: 1px solid #ffffff38;
+      border-radius: 10px;
+      text-align: center;
+      padding: 12px 18px;
+      width: max-content;
+      max-width: 92vw;
+      font: 500 14px system-ui;
+      line-height: 1.65;
+    }
+    #rail-status span {
+      display: block;
+      color: #ffdfab;
+      font-size: 13px;
+    }
+    #destinations {
+      max-height: clamp(135px, 92dvh - 378px, 440px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #53636c transparent;
+      display: grid;
+      gap: 6px;
+    }
+    #destinations button {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      padding: 8px;
+      border-radius: 10px;
+      font: 500 16px system-ui;
+      background: #ffffff08;
+    }
+    #destinations img {
+      width: clamp(64px, 12vh, 100px);
+      aspect-ratio: 1.75;
+      object-fit: cover;
+      border-radius: 5px;
+    }
+    #destinations span span {
+      display: block;
+      font: 13px system-ui;
+      color: #b7c8d2;
+      margin-top: 3px;
+    }
+    #destinations button:after {
+      content: '→';
+      margin-left: auto;
+      padding-right: 6px;
+      color: #ffdfab;
+    }
+    #destinations button[data-current]:after {
+      content: 'Here';
+      font: 11px monospace;
+      text-transform: uppercase;
+      color: #baf4dd;
+      letter-spacing: 0.08em;
+    }
+    #travel #reset {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font: 500 14px system-ui;
+    }
+    #travel button:hover {
+      background: #ffffff18;
+    }
+    #travel button:focus {
+      outline: none;
+      border-color: #ffdfab;
+      background: #ffdfab17;
+    }
+    .help {
+      margin-top: 22px;
+      font-size: 12px;
+      color: #cbdae2;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    body:has(#travel[open]) #hud {
+      visibility: hidden;
+    }
+
+    @media (min-width: 900px) {
+      #travel {
+        margin-left: 4vw;
+      }
+    }
+    #lighting {
+      border-top: 1px solid #ffffff30;
+      margin-top: 12px;
+      padding-top: 14px;
+      font: 500 14px system-ui;
+      color: #d1e0e7;
+      accent-color: #ffdfab;
+    }
+    #lighting .row {
+      align-items: center;
+    }
+    #lighting output,
+    #clock {
+      font-variant-numeric: tabular-nums;
+      color: #ffdfab;
+    }
+    #hour {
+      width: 100%;
+      margin: 12px 0;
+      cursor: pointer;
+    }
+    #lighting .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    #lighting button,
+    #rate {
+      font: 500 13px system-ui;
+      border: 1px solid #ffffff33;
+      border-radius: 6px;
+      padding: 7px 2px;
+    }
+    #lighting button[aria-pressed='true'] {
+      background: #ffdfab;
+      color: #13222b;
+    }
+    #rate {
+      color: white;
+      background: #182b36;
+      padding: 4px;
+    }
+  </style>
+  <canvas aria-label="First-person habitat explorer"></canvas>
+  <div id="hud">
+    <header>
+      <div class="row">
+        <svg
+          width="34"
+          height="34"
+          viewBox="-18 -18 36 36"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+        >
+          <circle r="15" />
+          <ellipse rx="7" ry="15" transform="rotate(35)" />
+          <path d="M-10 14 10-14" />
+          <circle r="2.5" fill="white" /></svg
+        >Inheritance
+      </div>
+      <div class="row">
+        <span id="clock"></span><span id="mode">Walking</span>
+      </div>
+    </header>
+    <footer>
+      <div>
+        <small id="district">Residential · 01</small>
+        <h1 id="place">Aster Quay</h1>
+      </div>
+      <nav>
+        <span id="motion"><kbd>WASD</kbd> Move</span
+        ><span id="look">Click to look</span
+        ><span id="run"><kbd>Shift</kbd> Run</span
+        ><span id="leap"><kbd>Space</kbd> Jump</span
+        ><span id="lift" hidden><kbd>Q E</kbd> Down / up</span
+        ><span><kbd>F</kbd> <span id="flight-action">Fly</span></span>
+        <span id="dimmer" hidden
+          ><kbd id="dimmer-key">E</kbd> <span id="lamps">Dim lights</span></span
+        >
+        <span id="transfer" hidden><kbd>G</kbd> Forward Terminal</span
+        ><span><kbd>J</kbd> Travel</span><span><kbd>H</kbd> Hide</span>
+      </nav>
+    </footer>
+    <div id="rail-status" hidden><b></b><span></span></div>
+    <div id="dot" hidden></div>
+  </div>
+  <dialog id="travel" aria-labelledby="travel-title">
+    <section>
+      <div class="row">
+        <small>Habitat navigation</small
+        ><button aria-label="Close" class="close">×</button>
+      </div>
+      <h2 id="travel-title">Jump to</h2>
+      <div id="destinations"></div>
+      <button id="reset">Reset to Aster Quay <kbd>R</kbd></button>
+      <div id="lighting">
+        <div class="row">
+          <label for="hour">Habitat time</label><output for="hour"></output>
+        </div>
+        <input id="hour" type="range" min="0" max="1439" step="1" />
+        <div class="presets">
+          <button data-minute="375">Sunrise</button>
+          <button data-minute="720">Midday</button>
+          <button data-minute="1065">Sunset</button>
+          <button data-minute="0">Midnight</button>
+        </div>
+        <div class="row">
+          <label><input id="cycle" type="checkbox" checked /> Auto cycle</label>
+          <label
+            >Speed
+            <select id="rate">
+              <option value="1">1×</option>
+              <option value="60" selected>60×</option>
+              <option value="240">240×</option>
+              <option value="1440">1440×</option>
+            </select></label
+          >
+        </div>
+      </div>
+      <div class="help">
+        <span><kbd>↑ ↓</kbd> Select</span><span><kbd>Enter</kbd> Jump</span
+        ><span><kbd>Esc</kbd> Close</span>
+      </div>
+    </section>
+  </dialog>
+  <script type="module" src="/src/main.ts"></script>
+</html>

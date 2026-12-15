@@ -1,6 +1,83 @@
 # Inheritance
 
-Working title for a browser-based generation ship life simulator. This repository contains the design brief and an interactive atlas. Open [habitat.html](habitat.html) locally in a browser to switch between sections of the ship.
+A browser-based generation ship explorer. The first playable area is **Aster Quay**, a residential waterfront inside a rotating habitat. The original [interactive atlas](habitat.html) illustrates four proposed ship sections.
+
+Play it at <https://rengler33.github.io/inheritance/>. Every push to `main` runs the tests and redeploys the site with GitHub Pages.
+
+## Play locally
+
+Use Node.js 24 or newer. Run `npm ci` and `npm run dev`, then open the local URL Vite prints in a desktop browser with WebGL 2. Use `npm test` for walking route and movement checks and `npm run build` for type checking and a production build.
+
+Click the scene to capture the mouse. Escape releases it. Arrow keys also turn the camera. Walk with WASD, hold Shift to run, press Space to jump and press H to hide the display.
+
+Walking has momentum. You take a moment to reach full pace and to stop, and a running jump carries about five metres. A jump clears 1.2 metres, enough for a step too high to walk up. Stairs, ramps and rises under 0.4 metres are taken in stride. You can walk off a drop of up to three metres. Deeper edges, water, planting and railings stop you. Jumping works on the platforms and the curved promenade too. The service tunnel is too low for a full jump. Ground steeper than 45 degrees cannot be climbed, though you can come down it or cross it.
+
+Follow the railing down the ramp and cross the arched footbridge. Turn right along the far bank and take the second bridge back. For the lake loop, continue straight past the first bridge instead. Go under the elevated tracks and follow the gravel trail through Cedar Rise. The paths on either side of Meridian Lake meet at the far end and lead back to opposite banks of the quay. Each has a short spur to the water.
+
+The trails are only the easy way. The whole valley floor is open: leave the gravel anywhere north of the quay and walk through the woods, over the ridges and down to the shore. Trees are solid. Low boulders around the lake can be jumped onto and the tall ones block the way. You can wade into the lake to knee depth. A post and rail fence marks the edge of the valley, 250 metres either side of the lake and 80 metres beyond the far trail. The districts past it are still scenery.
+
+Press J to open the jump menu. Click a destination or use the up and down arrows and Enter. Choose Reset to Aster Quay or press R while the menu is open to return to the starting balcony. J or Escape closes the menu without moving. The habitat overview and Forward Dome start in flight. Other destinations start on foot.
+
+The habitat starts at 09:00. In the J menu, drag the Habitat time slider or choose Sunrise, Midday, Sunset or Midnight to hold the lighting there. Check Auto cycle to resume when you close the menu. At the default 60× speed, a full day takes 24 minutes. The menu pauses travel and the clock while you preview the lighting. Train and elevator speeds are independent of the daylight cycle.
+
+Walking physics live in `src/body.ts`, which knows nothing about the ship. `decks` in `src/ship.ts` tells it which floors are in reach at a position and `soffit` gives the ceiling. To make something climbable, return its top from `surface`. Trees and boulders register themselves with `plant` as the scene places them.
+
+To add a stop, add its position, view angles and area bounds to the destinations list in `src/ship.ts`. Put its preview in `public/views/<id>.jpg`. The flight overview is the fallback for unrecognized areas, so keep it last.
+
+Press F for free flight. Steer with the mouse, use Q to descend toward the hull and E to rise toward the spine. Hold Shift for long distances. F returns to the surface when above a walking route or the valley floor, and resets to the balcony elsewhere. Flight passes through buildings. It eases in and out of its speed and keeps your momentum when you take off at a run.
+
+## Forward Dome and Command Center
+
+The cylinder opens into a transparent hemisphere at the forward end. Fly through the end of the habitat or choose Forward Dome in J. F lands on the circular promenade or the command deck directly below. Walk either way around the rim to see space from different sides of the ship. The three command terraces occupy a 120 by 80 metre section on the Aster side of the rim.
+
+From Forward Terminal, take the elevator down with E. Walk off the forward end of the lower terrace into the capital and climb its three courts to the promenade. Walk between the consoles to the bow rail. For a quick transfer, press G on the upper Express platform or choose Command Center in J. G on the terraces returns to Forward Terminal.
+
+Press E on foot or L in flight to dim the command lights. H hides the HUD. F lets you fly from the terraces into the dome and back through the ship. Use E to climb, Q to descend and Shift to accelerate.
+
+Click the daylight graph on the left console to set the habitat clock. Hold Time and Auto Cycle toggle the same control as the J menu. With the mouse captured, aim the center dot and click. The right console shows live train positions and seconds until departure or arrival. The starfield moves independently of the habitat clock.
+
+## The capital
+
+The last 840 metres of the habitat before the dome are the civic centre of the ship. Three courts step up from the Forward Terminal landing to the promenade, 25 metres higher. Choose Mirror Court, Assembly Plaza or Star Terrace in J, or walk forward from the terminal.
+
+- **Terminal Court** has the fountain and the escalator down to the service decks.
+- **Mirror Court** runs beside a 200 metre reflecting pool between two colonnades. Covered bridges cross at each end.
+- **Assembly Plaza** faces the twin civic halls across an armillary monument. Jump up its three round steps to stand at the foot of the column. The Helm stair beyond the plaza climbs to the terrace.
+- **Star Terrace** has glass lounges, railed dining terraces and a compass rose under the dome. It joins the promenade at the rim.
+
+Pools, planting beds, dining terraces and the monument column block walking. You can stand on the pool's stone rim. Garden terraces and towers behind the halls follow the curve of the hull. They are scenery for now.
+
+## The service decks
+
+Take the escalator under the glass canopy in Terminal Court, or choose a hall in J. One floor runs beneath all three courts, a metre above the hull plating.
+
+- **Turbine Hall** holds three generator sets under a gantry crane.
+- **Cistern Hall** has six treatment basins crossed by catwalks. Daylight comes down through the glass floor of the reflecting pool.
+- The **riser gallery** carries four trunk mains up to the courts.
+- **Sector Nine** is disused. Most of its lamps have failed.
+- A service tunnel leads to the **Keel Gallery**, a forgotten window beneath the promenade with benches facing the stars.
+
+F lands on the deck below you. Above a court, it never drops you through a pool or bed into the halls. Flight is free under the promenade and the command deck.
+
+## Riding the trains
+
+Walk north from either bank toward Cedar Rise and press T at the lift beneath Aster Junction. Alternatively press J and select any station. The four-stop Ring circles the hull. The five-stop Express runs lengthwise on a suspended guideway about 100 m below the surface of the luminous spine. The station list in `src/timetable.ts` feeds the jump menu and the departure displays.
+
+- **T** boards the next train, advancing the shared timetable to its arrival if needed. Look around from the observation seat with the mouse or arrow keys.
+- **T** during travel requests or cancels an exit at the next stop. While stopped, T steps straight onto the platform.
+- **E** rides the glass elevator between Aster Junction and Aster Central. At other Express stations it connects the platform to an observation terrace near the hull. The long ride takes 19 seconds. Look down through the glass floor or press E again to finish the current ride.
+- **G** takes the elevator back to the quay trail from either Aster platform, changing at the Ring if necessary. The short ride takes five seconds. Press F to leave a cabin or platform in free flight.
+- **J** pauses movement and the timetable while the menu is open.
+
+## Prototype scope
+
+The 12 km by 3 km cylinder is modeled in the rotating reference frame, with a design capacity of 300,000. Aster Quay, the Meridian valley, the capital courts, the service decks beneath them and station platforms have walkable surfaces. Other districts, woodlands, reservoirs and farms are simplified scenery for flight. Light and reflections are approximations. Buildings have no interiors yet. Characters and interactions are deferred.
+
+## Environment assets
+
+The quay uses locally stored 1K diffuse, OpenGL normal and roughness maps from Poly Haven. [Concrete Pavement](https://polyhaven.com/a/concrete_pavement) by Charlotte Baglioni and [Concrete](https://polyhaven.com/a/concrete) by Rob Tuytel are CC0. The valley blends CC0 [Aerial Grass Rock](https://polyhaven.com/a/aerial_grass_rock) and [Gravel](https://polyhaven.com/a/gravel) maps from the same library. Terrain, tree branches, architectural details and lighting are generated in the browser. The canal and Meridian Lake share a planar reflection. The reflecting pool in the capital has its own reflection pass, drawn only within 800 metres. Window reflections use a simplified skyline to avoid rendering the scene again for every facade. The service decks are lit analytically in one shader from their lamp grid, so failed fittings cost nothing.
+
+## Original design brief
 
 A first-person game about living aboard a generation ship. The player is a resident with a home, neighbors and time to explore. Piloting is outside the scope.
 

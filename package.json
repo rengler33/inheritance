@@ -1,0 +1,30 @@
+{
+  "name": "inheritance",
+  "version": "1.0.0",
+  "description": "Working title for a browser-based generation ship life simulator. This repository contains the design brief and an interactive atlas. Open [habitat.html](habitat.html) locally in a browser to switch between sections of the ship.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rengler33/inheritance.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/rengler33/inheritance/issues"
+  },
+  "homepage": "https://github.com/rengler33/inheritance#readme",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  }
+}
