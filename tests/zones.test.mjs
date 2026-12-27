@@ -41,7 +41,7 @@ test('every open terrace leads onto level floor in its zone', () => {
   }
 })
 
-// A stand-in for a new zone at Aft Terminal: a deck level with the terrace,
+// A stand-in for a new zone, charted alone at Aft Terminal: a deck level with the terrace,
 // open at both ends, over ground 30 metres below, with a balcony.
 const z = expressZ(0)
 const field = {
@@ -58,10 +58,9 @@ const field = {
   ],
   clearing: { x: [-220, 220], z: [z - 320, z + 320] },
 }
-const ground = chart([...zones, field])
+const ground = chart([field])
 
 test('a new zone supplies its floors, labels and landings', () => {
-  assert.equal(floor(50, z), null)
   assert.equal(ground.floor(50, z), 3)
   assert.equal(ground.floor(201, z), null)
   assert.equal(ground.areaAt(50, 5, z, false).id, 'field')

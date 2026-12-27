@@ -20,6 +20,7 @@ import {
 import { terrace } from './zones'
 import { masonry } from './materials'
 import { basinLand, basinWater } from './basin-land'
+import { reedBeds } from './basin-reeds'
 import { pumpHouse, marina } from './basin-buildings'
 
 const stone = 0xc9c7b9,
@@ -438,29 +439,7 @@ export function northBasin(scene: T.Scene, kit: Kit, rand: () => number) {
         )
       }
     }
-  // Reeds grow on the submerged shelf, beyond wading depth.
-  for (let i = 0; i < 34; i++) {
-    const a = rand() * Math.PI
-    for (let j = 0; j < 10; j++) {
-      const t = a + rand() * 0.065
-      const u = (water.half - 1 - rand() * 0.7) * Math.cos(t)
-      const v = water.straight + (water.half - 1 - rand() * 0.7) * Math.sin(t)
-      const y = groundHeight(u, v),
-        h = water.level - y + 0.24 + rand() * 0.86
-      if (y < water.level - water.wade)
-        box(
-          u,
-          y + h / 2,
-          v,
-          0.09,
-          h,
-          0.08,
-          j % 2 ? 0x879342 : 0xc6a453,
-          simple,
-          rand() * 0.32 - 0.16,
-        )
-    }
-  }
+  reedBeds(scene, rand)
   const tools = { box, sign, wall, light, alloy, simple, tube }
   pumpHouse(tools)
   marina(tools, rand)

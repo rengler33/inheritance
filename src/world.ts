@@ -1,5 +1,6 @@
 import { districts } from './districts'
 import { capitalDistrict, reflectingPool } from './capital'
+import { aftWorks } from './aft-scene'
 import { northBasin } from './basin-scene'
 import { hearthFields } from './hearth-scene'
 import { valley } from './valley'
@@ -558,7 +559,7 @@ export function build(scene: T.Scene) {
     }
   }
   valley(scene, rand, tree)
-  // The capital, Hearth Fields and North Basin draw from their own sequences, leaving the
+  // The capital and the zones at the other stations draw from their own sequences, leaving the
   // quay unchanged.
   const drawn = seed
   capitalDistrict(scene, { box, tree, hedge, glass, alloy, light, simple })
@@ -566,6 +567,8 @@ export function build(scene: T.Scene) {
   hearthFields(scene, { box, tree, hedge, glass, alloy, light, simple }, rand)
   seed = 2756
   northBasin(scene, { box, tree, hedge, glass, alloy, light, simple }, rand)
+  seed = 4444
+  aftWorks(scene, { box, tree, hedge, glass, alloy, light, simple }, rand)
   seed = drawn
   for (const [mat, items] of groups) {
     const mesh = new T.InstancedMesh(

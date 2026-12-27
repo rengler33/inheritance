@@ -9,6 +9,7 @@ import {
   valleyZone,
   type Destination,
 } from './ship.ts'
+import { aftZone } from './aft.ts'
 import { basinZone } from './basin.ts'
 import { hearthZone } from './hearth.ts'
 import { expressZ, ringFloor } from './timetable.ts'
@@ -176,4 +177,4 @@ export const {
   entering,
   liftAt,
   clearance,
-} = chart([quayZone, valleyZone, hearthZone, basinZone, forwardZone], [overview])
+} = chart([quayZone, valleyZone, aftZone, hearthZone, basinZone, forwardZone], [overview])

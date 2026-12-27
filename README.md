@@ -88,6 +88,15 @@ The Express terrace at North Basin meets the crest of a dam. Take the elevator d
 - **Pump House** is at the foot of the dam. Press E beside the lift to ride between it and the crest.
 - **Spillway Valley** can also be reached on foot down either side of the dam. One footbridge crosses the stream.
 
+## Aft Works
+
+The working end of the ship, below Aft Terminal. Take the elevator down from the Express platform and walk off the forward end of the terrace, or choose a place in J.
+
+- **Dock Gantry** runs around the repair dock on catwalks, with a bridge over the vessel. A long ramp drops from its far end to the dock floor.
+- **Repair Dock** is the floor below. Press E beside the lift to ride between it and the gantry.
+- **Machine Shop** has one door to the dock and another to the yard under the station.
+- **Crew Quarters** are two terraces of homes. Ramps lead from the gantry down through both to the dock.
+
 ## Riding the trains
 
 Walk north from either bank toward Cedar Rise and press T at the lift beneath Aster Junction. Alternatively press J and select any station. The four-stop Ring circles the hull. The five-stop Express runs lengthwise on a suspended guideway about 100 m below the surface of the luminous spine. The station list in `src/timetable.ts` feeds the jump menu and the departure displays.
@@ -100,7 +109,7 @@ Walk north from either bank toward Cedar Rise and press T at the lift beneath As
 
 ## Prototype scope
 
-The 12 km by 3 km cylinder is modeled in the rotating reference frame, with a design capacity of 300,000. Aster Quay, the Meridian valley, the capital courts, the service decks beneath them, Hearth Fields, North Basin and station platforms have walkable surfaces. Other districts, woodlands, reservoirs and farms are simplified scenery for flight. Light and reflections are approximations. Buildings have no interiors yet. Characters and interactions are deferred.
+The 12 km by 3 km cylinder is modeled in the rotating reference frame, with a design capacity of 300,000. Aster Quay, the Meridian valley, the capital courts, the service decks beneath them, Hearth Fields, North Basin, Aft Works and station platforms have walkable surfaces. Other districts, woodlands, reservoirs and farms are simplified scenery for flight. Light and reflections are approximations. Buildings have no interiors yet. Characters and interactions are deferred.
 
 ## Environment assets
 
