@@ -10,6 +10,7 @@ import { drawBranch } from './greenery'
 import { castConcrete, promenade, glazing, atmosphere } from './materials'
 import * as T from 'three'
 import { Water } from 'three/addons/objects/Water.js'
+import { reflected, scatter } from './detail'
 import { ship, bridges, deck, slope, deckHeight, rearEnd } from './ship'
 const R = ship.radius,
   L = ship.length,
@@ -559,8 +560,8 @@ export function build(scene: T.Scene) {
     }
   }
   valley(scene, rand, tree)
-  // The capital and the zones at the other stations draw from their own sequences, leaving the
-  // quay unchanged.
+  // The capital and the zones at the other stations draw from their own
+  // sequences, leaving the quay unchanged.
   const drawn = seed
   capitalDistrict(scene, { box, tree, hedge, glass, alloy, light, simple })
   seed = 2044
@@ -570,7 +571,17 @@ export function build(scene: T.Scene) {
   seed = 4444
   aftWorks(scene, { box, tree, hedge, glass, alloy, light, simple }, rand)
   seed = drawn
-  for (const [mat, items] of groups) {
+  // Batch by stretch of the ship too, so that a view of one does not draw all.
+  const batches = [...groups].flatMap(([mat, items]) => {
+    const stretches = new Map<number, typeof items>()
+    for (const item of items) {
+      const stretch = Math.floor(item.matrix.elements[14] / 1200)
+      if (!stretches.has(stretch)) stretches.set(stretch, [])
+      stretches.get(stretch)!.push(item)
+    }
+    return [...stretches.values()].map((part) => [mat, part] as const)
+  })
+  for (const [mat, items] of batches) {
     const mesh = new T.InstancedMesh(
       mat === leaves ? foliage : mat === bark ? stem : cube,
       mat,
@@ -580,6 +591,8 @@ export function build(scene: T.Scene) {
       mesh.setMatrixAt(i, matrix)
       mesh.setColorAt(i, new T.Color(color))
     })
+    // Leaves and branches go together, so that no tree is left bare.
+    if (mat === leaves || mat === bark) scatter(mesh, 4)
     mesh.castShadow = mesh.receiveShadow =
       mat !== simple && mat !== light && mat !== skyline
     scene.add(mesh)
@@ -631,6 +644,19 @@ export function build(scene: T.Scene) {
   )
   water.rotation.x = -Math.PI / 2
   scene.add(water)
+  // The reflection draws the scene a second time. From afar an occasional one
+  // will do, and there is no need of one within another reflection.
+  const reflect = water.onBeforeRender
+  let skipped = 0
+  water.onBeforeRender = (...args) => {
+    const camera = args[2]
+    if (reflected(camera)) return
+    const { x, z } = camera.position
+    const away = Math.max(Math.abs(x) - 122, -916 - z, z - 305)
+    if (away > 500 && ++skipped < 30) return
+    skipped = 0
+    reflect.apply(water, args)
+  }
   const mirror = reflectingPool(scene, normals, sun)
   gardens(scene, rand)
   atmosphere(scene)

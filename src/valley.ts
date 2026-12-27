@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { scatter } from './detail'
 import {
   meadow,
   plant,
@@ -156,7 +157,13 @@ export function valley(
 ) {
   valleyFloor(scene)
   const cards = new T.PlaneGeometry(1, 1)
-  const pines = new T.InstancedMesh(cards, fir(rand), 11000)
+  // Three crossed cards make a tree. From afar one is enough, so the others
+  // are batches of their own that drop out with distance.
+  const needles = fir(rand)
+  const pines = [0, 1, 2].map((k) => {
+    const batch = new T.InstancedMesh(cards, needles, 3667)
+    return k ? scatter(batch, 1.8) : batch
+  })
   const grass = new T.InstancedMesh(
     tuft(rand),
     new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
@@ -168,7 +175,9 @@ export function valley(
     1400,
   )
   const obj = new T.Object3D()
-  for (const batch of [pines, grass, stones]) {
+  scatter(grass, 1.2)
+  scatter(stones, 2)
+  for (const batch of [...pines, grass, stones]) {
     batch.count = 0
     batch.receiveShadow = true
     batch.castShadow = batch !== grass
@@ -199,7 +208,7 @@ export function valley(
     plant(x, -d, 0.25 + h * 0.01)
     for (let k = 0; k < 3; k++)
       put(
-        pines,
+        pines[k],
         x,
         y + h * 0.46,
         d,

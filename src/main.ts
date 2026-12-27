@@ -22,6 +22,8 @@ import {
   junction,
 } from './timetable'
 import * as T from 'three'
+import { detail } from './detail'
+import { meter } from './meter'
 import { build } from './world'
 import { setupTravel } from './travel'
 import {
@@ -99,6 +101,16 @@ const clock = setupClock()
 const animateRail = railway(scene)
 let time = 0
 const cabins = elevators(scene)
+const cull = detail(scene, camera)
+const gauge = meter(renderer)
+// Compile every material now, for the screen and for reflections, instead of
+// stalling the first time each one comes into view.
+const offscreen = new T.WebGLRenderTarget(1, 1)
+for (const target of [offscreen, null]) {
+  renderer.setRenderTarget(target)
+  renderer.compile(scene, camera)
+}
+offscreen.dispose()
 type Platform = Station & { lower?: boolean }
 let platform: Platform | null = null
 type Ride = {
@@ -419,6 +431,7 @@ window.addEventListener('keydown', (e) => {
   keys.add(e.code)
   if (e.code === 'Space') leap = true
   if (e.code === 'KeyH') el('hud').hidden = !el('hud').hidden
+  if (e.code === 'KeyP') gauge.toggle()
   if (ride) {
     if (e.code === 'KeyE') finishLift()
     if (e.code !== 'KeyF') return
@@ -732,5 +745,8 @@ renderer.setAnimationLoop((now) => {
   service(time)
   // The pool's reflection pass is only worth its cost from the capital.
   world.mirror.visible = pos.distanceToSquared(mirrorAt) < 640000
+  cull()
+  gauge.begin()
   renderer.render(scene, camera)
+  gauge.end(now, elapsed)
 })

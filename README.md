@@ -8,7 +8,7 @@ Play it at <https://rengler33.github.io/inheritance/>. Every push to `main` runs
 
 Use Node.js 24 or newer. Run `npm ci` and `npm run dev`, then open the local URL Vite prints in a desktop browser with WebGL 2. Use `npm test` for walking route and movement checks and `npm run build` for type checking and a production build.
 
-Click the scene to capture the mouse. Escape releases it. Arrow keys also turn the camera. Walk with WASD, hold Shift to run, press Space to jump and press H to hide the display.
+Click the scene to capture the mouse. Escape releases it. Arrow keys also turn the camera. Walk with WASD, hold Shift to run, press Space to jump and press H to hide the display. P shows the frame rate, the slowest recent frame and how much is being drawn.
 
 Walking has momentum. You take a moment to reach full pace and to stop, and a running jump carries about five metres. A jump clears 1.2 metres, enough for a step too high to walk up. Stairs, ramps and rises under 0.4 metres are taken in stride. You can walk off a drop of up to three metres. Deeper edges, water, planting and railings stop you. Jumping works on the platforms and the curved promenade too. The service tunnel is too low for a full jump. Ground steeper than 45 degrees cannot be climbed, though you can come down it or cross it.
 
@@ -110,6 +110,10 @@ Walk north from either bank toward Cedar Rise and press T at the lift beneath As
 ## Prototype scope
 
 The 12 km by 3 km cylinder is modeled in the rotating reference frame, with a design capacity of 300,000. Aster Quay, the Meridian valley, the capital courts, the service decks beneath them, Hearth Fields, North Basin, Aft Works and station platforms have walkable surfaces. Other districts, woodlands, reservoirs and farms are simplified scenery for flight. Light and reflections are approximations. Buildings have no interiors yet. Characters and interactions are deferred.
+
+## Drawing cost
+
+`src/detail.ts` leaves out anything too small to make out at its distance, and drops small things from reflections sooner. It needs no setup for ordinary meshes. A batch of many small things over a wide area should be passed to `scatter` with the radius of one of them. The canal and lake reflection draws the scene a second time, so beyond 500 metres it is refreshed only every thirtieth frame. Materials are compiled while loading, so a new one does not stall the first frame it appears in.
 
 ## Environment assets
 
