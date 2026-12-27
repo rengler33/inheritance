@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="930" viewBox="0 0 1440 930">
+<title>Quay Eye  /  Section A — A′ · Zenith Gardens</title>
+<defs>
+<pattern id="plants" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#336b61"/><circle cx="4" cy="5" r="2.6" fill="#7da385"/><circle cx="10" cy="10" r="1.6" fill="#a4be94"/></pattern>
+<pattern id="ramp" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#f8d99c"/><path d="M0 0L9 9" stroke="#d79a51" stroke-width="1.5"/></pattern>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#913853"/></marker>
+</defs>
+<style>text{font-family:Helvetica,Arial,sans-serif;fill:#1b373b} .k{font-size:14px;font-weight:700;letter-spacing:2px} .t{font-size:39px;font-weight:bold} .s{font-size:16px} .n{font-size:20px;font-weight:bold} .p{font-size:15px;fill:#953d53;font-weight:700} .l{fill:none;stroke:#24464c;stroke-width:1.5} .d{fill:none;stroke:#537373;stroke-width:1;stroke-dasharray:5 5} .m{font-size:14px;font-family:monospace} .white{fill:white} </style>
+<rect width="1440" height="930" fill="#f6f4e9"/>
+<text class="k" x="60" y="43">INHERITANCE   /   RING 02     +     ZENITH GARDENS</text>
+<text class="k" text-anchor="end" x="1380" y="43">CONCEPT   /   02</text>
+<text class="t" x="60" y="98">Quay Eye  /  Section A — A′</text><text class="s" x="1380" y="94" text-anchor="end">S = +32 m   ·   Looking forward   ·   X right   ·   H toward axis</text>
+<path d="M60 121H1380" class="l"/>
+<!-- Origin (340,365), 5 px per metre in X and H. -->
+<g transform="translate(340 365) scale(5 -5)" stroke-width=".35">
+
+<path d="M-54 -32.03 Q76.5 -36.76 207 -18.65 V-39 H-54Z" fill="#d1dac5" stroke="#567361"/>
+<path d="M-54 0H207M0 -36V32M20 -33V29M100 -29V29M148 -25V29M196 -20V29" stroke="#6a8280" stroke-dasharray="1 1" fill="none" stroke-width=".2"/>
+<path d="M-44 0H44V-1.32H-44ZM-41 5.9H41V6.7H-41ZM-32 -1.3V-32H-28V-1.3ZM28 -1.3V-32H32V-1.3Z" fill="#a8b8b3" stroke="#6a8280" stroke-dasharray="1 1"/>
+<g fill="#4d6766">
+<path d="M35 -33V-1H37V-33ZM87 -31V-1H89V-31ZM123 -28V5H125V-28ZM155 -25V11H157V-25ZM187 -22V11H189V-22Z"/>
+</g>
+<path d="M20 0H100L148 12H196V10.6H148L100 -1.4H20Z" fill="#1b383e"/>
+<path d="M20 .4H100L148 12.4H196" fill="none" stroke="#cc8535" stroke-width=".6"/>
+<path d="M20 1.45H100L148 13.45H196M20 0V1.5M196 12V13.5" stroke="#455e61" fill="none"/>
+<path d="M155 12L162 22H186L189 12" fill="none" stroke="#aa712e" stroke-width=".6"/>
+<path d="M174 12L172.85 38" stroke="#943858" stroke-dasharray="1 .6" stroke-width=".45"/>
+<circle cx="174" cy="13.7" r=".6" fill="#943858"/>
+<path d="M20 31H196M20 30V32M100 30V32M148 30V32M196 30V32" stroke="#243e43" fill="none"/>
+</g>
+<g text-anchor="middle">
+<text class="m" x="640" y="199">80 m</text><text class="m" x="960" y="199">48 m</text><text class="m" x="1200" y="199">48 m</text>
+<text class="k" x="278" y="307">PLATFORM  /  PROJECTED</text>
+<text class="n" x="698" y="340">Sky Walk   H 0</text><text class="n" x="944" y="295">1 : 4</text>
+<text class="n" x="1200" y="350">Quay Eye   H +12</text>
+<text class="m" x="340" y="394">0</text><text class="m" x="440" y="394">20</text><text class="m" x="840" y="394">100</text><text class="m" x="1080" y="394">148</text><text class="m" x="1320" y="394">196</text>
+</g>
+<path class="l" d="M1150 255L1097 233H975M1334 305H1355V365H1334M1350 305H1360M1350 365H1360"/>
+<text x="968" y="238" class="s" text-anchor="end">Ø 24 m hoop   /   H +22</text>
+<text x="1363" y="341" class="m">12</text>
+<text x="1225" y="168" text-anchor="end" class="p">To Aster Quay  ↖</text>
+<text x="214" y="470" class="s">X 0   H −33</text>
+<text x="1135" y="429" class="s">X 196    H −20.1</text>
+<text x="70" y="548" class="k">HULL   /   R 1,500 M</text>
+<text x="1366" y="589" class="s" text-anchor="end">Posts and rail profiles indicative. The station and hoop supports are projected into the cut.</text>
+<path d="M60 618H1380" class="l"/>
+<text x="68" y="661" class="k">WHY MOVE SIDEWAYS?   /   TRANSVERSE SIGHTLINE, COMPRESSED VERTICAL SCALE</text>
+<path d="M425 697V866M277 782H853" class="d"/>
+<path d="M425 866L516 697" stroke="#96a7a0" stroke-width="3" fill="none"/>
+<path d="M773 866L516 697" stroke="#953d53" stroke-width="3" fill="none"/>
+<ellipse cx="425" cy="782" rx="90" ry="10" fill="#f7cc69" stroke="#a27325"/>
+<path d="M515 782H645M515 775V789M645 775V789" class="l"/>
+<text x="580" y="769" class="m" text-anchor="middle">≈65 m</text>
+<text x="497" y="702" text-anchor="end" class="s">Aster balcony</text>
+<text x="315" y="788" text-anchor="end" class="s">Spine Ø 90 m</text>
+<text x="425" y="894" text-anchor="middle" class="s">Station</text>
+<text x="773" y="894" text-anchor="middle" class="p">Quay Eye</text>
+<text x="919" y="724" class="n">Look up 83.5°</text>
+<text x="919" y="760" class="s">From the platform centre, the balcony hides</text>
+<text x="919" y="785" class="s">behind the spine. Shift 174 m along the Ring</text>
+<text x="919" y="810" class="s">and the ray clears its bright edge. The opposite</text>
+<text x="919" y="835" class="s">quay is almost three kilometres away.</text>
+</svg>

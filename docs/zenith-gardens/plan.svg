@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1180" viewBox="0 0 1440 1180">
+<title>The second sky  /  Plan · Zenith Gardens</title>
+<defs>
+<pattern id="plants" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#336b61"/><circle cx="4" cy="5" r="2.6" fill="#7da385"/><circle cx="10" cy="10" r="1.6" fill="#a4be94"/></pattern>
+<pattern id="ramp" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#f8d99c"/><path d="M0 0L9 9" stroke="#d79a51" stroke-width="1.5"/></pattern>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#913853"/></marker>
+</defs>
+<style>text{font-family:Helvetica,Arial,sans-serif;fill:#1b373b} .k{font-size:14px;font-weight:700;letter-spacing:2px} .t{font-size:39px;font-weight:bold} .s{font-size:16px} .n{font-size:20px;font-weight:bold} .p{font-size:15px;fill:#953d53;font-weight:700} .l{fill:none;stroke:#24464c;stroke-width:1.5} .d{fill:none;stroke:#537373;stroke-width:1;stroke-dasharray:5 5} .m{font-size:14px;font-family:monospace} .white{fill:white} </style>
+<rect width="1440" height="1180" fill="#f6f4e9"/>
+<text class="k" x="60" y="43">INHERITANCE   /   RING 02     +     ZENITH GARDENS</text>
+<text class="k" text-anchor="end" x="1380" y="43">CONCEPT   /   01</text>
+<text class="t" x="60" y="98">The second sky  /  Plan</text><text class="s" x="1380" y="94" text-anchor="end">Local metres   ·   +X along Ring   ·   +S aft ↓   ·   H above station deck</text>
+<path d="M60 121H1380" class="l"/><path class="d" d="M307 198V1085"/>
+<text x="307" y="1107" text-anchor="middle" class="m">0</text>
+<path class="d" d="M407 198V1085"/>
+<text x="407" y="1107" text-anchor="middle" class="m">20</text>
+<path class="d" d="M507 198V1085"/>
+<text x="507" y="1107" text-anchor="middle" class="m">40</text>
+<path class="d" d="M607 198V1085"/>
+<text x="607" y="1107" text-anchor="middle" class="m">60</text>
+<path class="d" d="M707 198V1085"/>
+<text x="707" y="1107" text-anchor="middle" class="m">80</text>
+<path class="d" d="M807 198V1085"/>
+<text x="807" y="1107" text-anchor="middle" class="m">100</text>
+<path class="d" d="M907 198V1085"/>
+<text x="907" y="1107" text-anchor="middle" class="m">120</text>
+<path class="d" d="M1007 198V1085"/>
+<text x="1007" y="1107" text-anchor="middle" class="m">140</text>
+<path class="d" d="M1107 198V1085"/>
+<text x="1107" y="1107" text-anchor="middle" class="m">160</text>
+<path class="d" d="M1207 198V1085"/>
+<text x="1207" y="1107" text-anchor="middle" class="m">180</text>
+<path class="d" d="M1307 198V1085"/>
+<text x="1307" y="1107" text-anchor="middle" class="m">200</text>
+<path class="d" d="M375 248H1314"/>
+<text x="1338" y="253" text-anchor="middle" class="m">0</text>
+<path class="d" d="M375 348H1314"/>
+<text x="1338" y="353" text-anchor="middle" class="m">20</text>
+<path class="d" d="M375 448H1314"/>
+<text x="1338" y="453" text-anchor="middle" class="m">40</text>
+<path class="d" d="M375 548H1314"/>
+<text x="1338" y="553" text-anchor="middle" class="m">60</text>
+<path class="d" d="M375 648H1314"/>
+<text x="1338" y="653" text-anchor="middle" class="m">80</text>
+<path class="d" d="M375 748H1314"/>
+<text x="1338" y="753" text-anchor="middle" class="m">100</text>
+<path class="d" d="M375 848H1314"/>
+<text x="1338" y="853" text-anchor="middle" class="m">120</text>
+<path class="d" d="M375 948H1314"/>
+<text x="1338" y="953" text-anchor="middle" class="m">140</text>
+<path class="d" d="M375 1048H1314"/>
+<text x="1338" y="1053" text-anchor="middle" class="m">160</text>
+<rect x="67" y="196.25" width="1255" height="29" fill="#24454a" stroke="#21464a" stroke-width="1.6"/>
+<text x="1160" y="216" text-anchor="middle" class="k white">RING    ·    S −7.45     →</text>
+<rect x="87" y="221.75" width="440" height="52.5" fill="#d0d7cd" stroke="#21464a" stroke-width="1.6"/>
+<text x="235" y="253" text-anchor="middle" class="k">PLATFORM</text>
+<rect x="147" y="238.25" width="20" height="25" fill="#637c78" stroke="#21464a" stroke-width="1.6"/>
+<rect x="447" y="238.25" width="20" height="25" fill="#637c78" stroke="#21464a" stroke-width="1.6"/>
+<circle cx="307" cy="248" r="6" fill="#953d53"/><text x="308" y="291" text-anchor="middle" class="m">0,0</text>
+<rect x="472" y="274.25" width="30" height="93.75" fill="#fefcf6" stroke="#21464a" stroke-width="1.6"/>
+<rect x="407" y="368" width="400" height="80" fill="#fefcf6" stroke="#21464a" stroke-width="1.6"/>
+<rect x="807" y="368" width="240" height="80" fill="url(#ramp)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="1047" y="318" width="240" height="180" fill="#fefcf6" stroke="#21464a" stroke-width="1.6"/>
+<rect x="1147" y="498" width="60" height="270" fill="url(#ramp)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="887" y="768" width="400" height="290" fill="#fefcf6" stroke="#21464a" stroke-width="1.6"/>
+<rect x="767" y="848" width="120" height="40" fill="url(#ramp)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="407" y="658" width="360" height="400" fill="#fefcf6" stroke="#21464a" stroke-width="1.6"/>
+<rect x="467" y="448" width="40" height="210" fill="url(#ramp)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="427" y="678" width="30" height="145" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="427" y="913" width="30" height="125" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="527" y="678" width="80" height="145" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="527" y="913" width="80" height="125" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="647" y="678" width="100" height="145" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="647" y="913" width="100" height="125" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="907" y="788" width="100" height="40" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="907" y="908" width="100" height="130" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="1047" y="788" width="80" height="40" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="1047" y="908" width="80" height="130" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="1217" y="788" width="50" height="40" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="1217" y="908" width="50" height="130" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="1057" y="328" width="50" height="40" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="1057" y="448" width="50" height="40" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="1227" y="328" width="50" height="40" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<rect x="1227" y="448" width="50" height="40" fill="url(#plants)" stroke="#21464a" stroke-width="1.6"/>
+<circle cx="1177" cy="408" r="60" fill="none" stroke="#ba772b" stroke-width="5"/><circle cx="1177" cy="408" r="6" fill="#913853"/>
+<path d="M487 260V427H1165M1177 454V868H487V474" fill="none" stroke="#953d53" stroke-dasharray="9 6" stroke-width="2.8" marker-end="url(#arrow)"/><path d="M882 427h50" stroke="#953d53" stroke-width="2.6" marker-end="url(#arrow)"/><path d="M1177 645v40" stroke="#953d53" stroke-width="2.6" marker-end="url(#arrow)"/><path d="M852 868h-42" stroke="#953d53" stroke-width="2.6" marker-end="url(#arrow)"/><path d="M487 596v-40" stroke="#953d53" stroke-width="2.6" marker-end="url(#arrow)"/><text x="515" y="313" text-anchor="start" class="n">01  Amber Gate</text>
+<text x="515" y="336" text-anchor="start" class="s">6 m clear  /  H 0</text>
+<text x="644" y="402" text-anchor="middle" class="n">02   Sky Walk   ·   H 0</text>
+<text x="927" y="402" text-anchor="middle" class="p">48 × 16    rise 12</text>
+<text x="1175" y="383" text-anchor="middle" class="n">03   Eye</text>
+<text x="1177" y="441" text-anchor="middle" class="p">H +12</text>
+<text x="1120" y="608" text-anchor="end" class="p">54 × 12</text>
+<text x="1120" y="630" text-anchor="end" class="s">fall 18</text>
+<text x="526" y="543" text-anchor="start" class="p">42 × 8</text>
+<text x="526" y="566" text-anchor="start" class="s">rise 14</text>
+<text x="645" y="634" text-anchor="middle" class="n">05   Violet Court    /    H −14</text>
+<text x="1039" y="743" text-anchor="middle" class="n">04   Moon Grove    /    H −6</text>
+<text x="826" y="819" text-anchor="middle" class="p">24 × 8</text>
+<text x="826" y="841" text-anchor="middle" class="s">fall 8</text>
+<path class="l" d="M87 164H527M87 157v14M527 157v14"/>
+<text x="307" y="156" text-anchor="middle" class="m">88 × 10.5</text>
+<path class="l" d="M407 1142H807M407 1135v14M807 1135v14"/>
+<text x="607" y="1134" text-anchor="middle" class="m">80</text>
+<path class="l" d="M807 1142H1047M807 1135v14M1047 1135v14"/>
+<text x="927" y="1134" text-anchor="middle" class="m">48</text>
+<path class="l" d="M1047 1142H1287M1047 1135v14M1287 1135v14"/>
+<text x="1167" y="1134" text-anchor="middle" class="m">48</text>
+<path class="d" d="M374 408H1312"/>
+<text x="353" y="414" text-anchor="middle" class="n">A</text>
+<text x="1338" y="414" text-anchor="middle" class="n">A′</text>
+<text x="73" y="375" text-anchor="start" class="k">THE LOOP</text>
+<text x="73" y="451" text-anchor="start" class="s">Follow the brass line up</text>
+<text x="73" y="474" text-anchor="start" class="s">to the open eye. Return</text>
+<text x="73" y="497" text-anchor="start" class="s">under the pear trees.</text>
+<text x="73" y="561" text-anchor="start" class="k">A — A′    /    S 32</text>
+<text x="73" y="590" text-anchor="start" class="s">Section cuts the rise</text>
+<text x="73" y="613" text-anchor="start" class="s">and the high court.</text>
+<text x="73" y="677" text-anchor="start" class="k">DECK EDGES</text>
+<text x="73" y="706" text-anchor="start" class="s">Guard all exposed sides.</text>
+<text x="73" y="729" text-anchor="start" class="s">Leave shared seams open.</text>
+<text x="73" y="797" text-anchor="start" class="k">KEY</text>
+<rect x="74" y="822" width="34" height="23" stroke="#21464a" fill="url(#plants)"/><text x="122" y="839" text-anchor="start" class="s">Solid planting</text>
+<rect x="74" y="862" width="34" height="23" stroke="#21464a" fill="url(#ramp)"/><text x="122" y="879" text-anchor="start" class="s">Inclined deck</text>
+<rect x="74" y="902" width="34" height="23" stroke="#21464a" fill="#fefcf6"/><text x="122" y="919" text-anchor="start" class="s">Level deck</text>
+<rect x="74" y="942" width="34" height="23" stroke="#21464a" fill="#637c78"/><text x="122" y="959" text-anchor="start" class="s">Station support</text>
+<path class="l" d="M74 1036v10h200v-10M174 1036v10"/>
+<text x="74" y="1072" text-anchor="middle" class="m">0 m</text>
+<text x="174" y="1072" text-anchor="middle" class="m">20 m</text>
+<text x="274" y="1072" text-anchor="middle" class="m">40 m</text>
+</svg>
