@@ -1,5 +1,6 @@
 import { districts } from './districts'
 import { capitalDistrict, reflectingPool } from './capital'
+import { northBasin } from './basin-scene'
 import { hearthFields } from './hearth-scene'
 import { valley } from './valley'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -557,12 +558,14 @@ export function build(scene: T.Scene) {
     }
   }
   valley(scene, rand, tree)
-  // The capital and Hearth Fields draw from their own sequences, leaving the
+  // The capital, Hearth Fields and North Basin draw from their own sequences, leaving the
   // quay unchanged.
   const drawn = seed
   capitalDistrict(scene, { box, tree, hedge, glass, alloy, light, simple })
   seed = 2044
   hearthFields(scene, { box, tree, hedge, glass, alloy, light, simple }, rand)
+  seed = 2756
+  northBasin(scene, { box, tree, hedge, glass, alloy, light, simple }, rand)
   seed = drawn
   for (const [mat, items] of groups) {
     const mesh = new T.InstancedMesh(

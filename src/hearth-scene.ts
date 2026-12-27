@@ -24,6 +24,7 @@ import {
 import { terrace } from './zones'
 import { masonry } from './materials'
 import { crops, meadow } from './hearth-growing'
+import { equipment } from './hearth-equipment'
 import { packingHall, workLight } from './hearth-hall'
 
 const ivory = 0xece3cc,
@@ -713,6 +714,7 @@ export function hearthFields(scene: T.Scene, kit: Kit, rand: () => number) {
       )
   }
   plants.finish()
+  const gear = equipment(scene, box, light, rand)
   const map = new T.CanvasTexture(labels)
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4
@@ -731,7 +733,7 @@ export function hearthFields(scene: T.Scene, kit: Kit, rand: () => number) {
       mesh.setColorAt(i, color.setHex(tint))
     })
     mesh.castShadow = mesh.receiveShadow =
-      mat === stone || mat === alloy || mat === paving
+      mat === stone || mat === alloy || mat === paving || mat === gear
     scene.add(mesh)
   }
 }

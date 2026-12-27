@@ -41,9 +41,9 @@ test('every open terrace leads onto level floor in its zone', () => {
   }
 })
 
-// A stand-in for a new zone at North Basin: a deck level with the terrace,
+// A stand-in for a new zone at Aft Terminal: a deck level with the terrace,
 // open at both ends, over ground 30 metres below, with a balcony.
-const z = expressZ(3)
+const z = expressZ(0)
 const field = {
   id: 'field',
   bounds: { x: [-200, 200], z: [z - 300, z + 300] },
@@ -53,8 +53,8 @@ const field = {
     { id: 'field', contains: (_x, _y, at) => Math.abs(at - z) <= 300 },
   ],
   gates: [
-    { stop: 3, end: 1, label: 'Fields' },
-    { stop: 3, end: -1, label: 'Fields' },
+    { stop: 0, end: 1, label: 'Fields' },
+    { stop: 0, end: -1, label: 'Fields' },
   ],
   clearing: { x: [-220, 220], z: [z - 320, z + 320] },
 }
@@ -81,8 +81,8 @@ test('a new zone supplies its floors, labels and landings', () => {
 test('terraces are entered from either end, inward and at their own height', () => {
   const eye = ringFloor + 1.7
   for (const end of [1, -1]) {
-    const at = gateZ({ stop: 3, end })
-    assert.equal(ground.gateAt(3, end).end, end)
+    const at = gateZ({ stop: 0, end })
+    assert.equal(ground.gateAt(0, end).end, end)
     const cross = (x, y, from, to) =>
       ground.entering(x, y, at - end * from, at - end * to)
     assert.equal(cross(terrace.x, eye, 0.05, -0.05)?.end, end)

@@ -29,6 +29,7 @@ A zone is a walkable stretch of the ship. Describe it with the `Zone` type in `s
 - `bounds` is its footprint, which must not overlap another zone. `surface` gives the top deck at a position and `under` any decks below it.
 - `destinations` are its stops in the jump menu, each with a position, view angles and the area it names. Put a preview in `public/views/<id>.jpg`.
 - `gates` open an end of an Express terrace so players can walk off it. End 1 faces the bow and -1 the stern. The floor there must be 33 metres up, level with the terrace. The railing at that end is left out.
+- Where decks overlap, build `surface`, `under`, `decks` and `landing` with `stacked` in `src/slabs.ts`.
 - `lifts` join two landings inside the zone. Keep the shaft solid and draw it. The cabin and the ride are supplied.
 - `clearing` removes the distant scenery and sinks its ground so the zone can draw its own. Other scenery stays where it was.
 
@@ -78,6 +79,15 @@ Take the elevator down from the Hearth Fields Express platform and walk off the 
 - **Fieldwatch** is a balcony above the terraces. Press E beside the lift in the hall to ride up, and again to finish the ride early.
 - **Lower Fields** has the glasshouses and open ground out to the edge of the zone.
 
+## North Basin
+
+The Express terrace at North Basin meets the crest of a dam. Take the elevator down from the platform and walk off its forward end, or choose a place in J.
+
+- **North Dam** has the reservoir on one side and a stream valley on the other. A bridge leads out to the valve tower.
+- **Boat Sheds** stand on the western shore beside a jetty. A walk on open ground circles the whole reservoir.
+- **Pump House** is at the foot of the dam. Press E beside the lift to ride between it and the crest.
+- **Spillway Valley** can also be reached on foot down either side of the dam. One footbridge crosses the stream.
+
 ## Riding the trains
 
 Walk north from either bank toward Cedar Rise and press T at the lift beneath Aster Junction. Alternatively press J and select any station. The four-stop Ring circles the hull. The five-stop Express runs lengthwise on a suspended guideway about 100 m below the surface of the luminous spine. The station list in `src/timetable.ts` feeds the jump menu and the departure displays.
@@ -90,7 +100,7 @@ Walk north from either bank toward Cedar Rise and press T at the lift beneath As
 
 ## Prototype scope
 
-The 12 km by 3 km cylinder is modeled in the rotating reference frame, with a design capacity of 300,000. Aster Quay, the Meridian valley, the capital courts, the service decks beneath them, Hearth Fields and station platforms have walkable surfaces. Other districts, woodlands, reservoirs and farms are simplified scenery for flight. Light and reflections are approximations. Buildings have no interiors yet. Characters and interactions are deferred.
+The 12 km by 3 km cylinder is modeled in the rotating reference frame, with a design capacity of 300,000. Aster Quay, the Meridian valley, the capital courts, the service decks beneath them, Hearth Fields, North Basin and station platforms have walkable surfaces. Other districts, woodlands, reservoirs and farms are simplified scenery for flight. Light and reflections are approximations. Buildings have no interiors yet. Characters and interactions are deferred.
 
 ## Environment assets
 

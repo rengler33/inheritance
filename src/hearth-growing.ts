@@ -68,6 +68,9 @@ export function meadow(scene: T.Scene) {
       vec3 grit=texture2D(gravel,q*.24).rgb;
       float furrow=sin(q.x*1.8+sin(q.y*.09)*.6);
       vec3 green=mix(vec3(.18,.31,.065),vec3(.48,.49,.11),.43+.18*furrow+.24*sin(q.x*.13+q.y*.061));
+      float verge=max(abs(q.x)-${field.half.toFixed(1)},max(q.y-${field.end.toFixed(1)},${field.aft.toFixed(1)}-q.y));
+      float wild=smoothstep(-6.,35.,verge+grass.r*8.);
+      green=mix(green,vec3(.13,.29,.083)*(.89+.16*sin(q.x*.19+q.y*.27)),wild);
       float path=min(abs(q.x-(${tunnel.x}))-3.,abs(q.y-${hillEnd.toFixed(1)})-6.);
       float yard=max(abs(q.x-(${portal.x}))-31.,-q.y-69.);
       if(q.y<0.) path=yard;

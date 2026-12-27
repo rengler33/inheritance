@@ -2,7 +2,9 @@
 // packing hall inside the hill. This file holds the layout and the walking
 // checks. src/hearth-scene.ts draws it from the same numbers.
 import type { Bounds, Zone } from './zones'
+import { props } from './hearth-props.ts'
 import { ship, smooth } from './ship.ts'
+import { stacked, type Slabs } from './slabs.ts'
 
 // d is metres forward of the open end of the station terrace, along -Z. All
 // rectangles are [centre x, centre d, width across, length along d].
@@ -107,7 +109,13 @@ function onTier(x: number, d: number) {
   const planted =
     bedsAcross.some(([a, b]) => x > a && x < b) &&
     bedsAlong.some(([a, b]) => along > a && along < b)
-  return planted || inShaft(x, d) ? null : top
+  const blocked = props.some(
+    (p) =>
+      tiers[p.tier] === tier &&
+      Math.abs(x - p.x) < p.w / 2 &&
+      Math.abs(along - p.along) < p.l / 2,
+  )
+  return planted || blocked || inShaft(x, d) ? null : top
 }
 const inShaft = (x: number, d: number) =>
   Math.abs(x - lift.x) < lift.half && Math.abs(d - lift.d) < lift.half
@@ -120,11 +128,8 @@ function onHallFloor(x: number, d: number) {
     ? base
     : null
 }
-// Slabs at a position from the top down, each with the deck on it. A deck is
-// null where something stands on the slab, which blocks the way there without
-// opening the way to whatever lies beneath.
-function slabs(x: number, d: number): [number, number | null][] {
-  const out: [number, number | null][] = []
+function slabs(x: number, d: number): Slabs {
+  const out: Slabs = []
   if (inside(x, d, balcony))
     out.push([
       lift.high,
@@ -141,10 +146,6 @@ function slabs(x: number, d: number): [number, number | null][] {
   }
   return out
 }
-const reach = (x: number, z: number, height: number) =>
-  slabs(x, hearthD(z)).find(([slab]) => height > slab - 2)?.[1] ?? null
-const decksAt = (x: number, z: number) =>
-  slabs(x, hearthD(z)).flatMap(([, deck]) => deck ?? [])
 
 const named = {
   district: 'Fields · 08',
@@ -160,13 +161,7 @@ export const hearthZone: Zone = {
     x: [-field.half, field.half],
     z: [origin - field.end, origin - field.aft],
   },
-  surface: (x, z) => decksAt(x, z)[0] ?? null,
-  under: (x, z) => decksAt(x, z).slice(1),
-  decks: (x, z, feet) => {
-    const deck = reach(x, z, feet)
-    return deck === null ? [] : [deck]
-  },
-  landing: (x, z, eye) => reach(x, z, eye),
+  ...stacked((x, z) => slabs(x, hearthD(z))),
   gates: [{ stop: 1, end: 1, label: 'Crop terraces' }],
   lifts: [
     {
