@@ -2,6 +2,7 @@ import { air } from './sky'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { ship } from './ship'
+import { gateAt, lifts } from './zones'
 import {
   lines,
   trains,
@@ -488,7 +489,8 @@ export function elevators(scene: T.Scene) {
       }
     }
     for (const offset of [-42, 42]) {
-      if (offset < 0 && stop === lines[1].stops.length - 1) continue
+      // An open end needs neither a railing nor a column in the way.
+      if (gateAt(stop, -Math.sign(offset))) continue
       station.box(-8.55, ringFloor + 0.55, z + offset, 10.5, 1.1, 0.16, steel)
       station.box(-8.55, ringFloor - 24, z + offset, 3, 47, 3, silver)
     }
@@ -501,5 +503,12 @@ export function elevators(scene: T.Scene) {
     station.box(side * 43.1, 1.7, ringZ + 16, 5, 0.56, 4.8, silver)
   }
   scene.add(station.finish())
+  // Lifts inside zones follow the station cabins. Their zones draw the shafts.
+  for (const { x, z, low } of lifts) {
+    const car = model.clone()
+    car.position.set(x, low.y, z)
+    cars.push(car)
+    scene.add(car)
+  }
   return cars
 }

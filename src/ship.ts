@@ -1,3 +1,5 @@
+import type { Zone } from './zones'
+
 // Metres. The ship rotates about Z. The residential quay sits at angle zero.
 export const ship = {
   radius: 1500,
@@ -103,7 +105,7 @@ export function constrainFlight(p: { x: number; y: number; z: number }) {
   ) {
     const base = bridge.height + deckLevel(p.z - bridge.z)
     if (p.y > base - 12)
-      p.y = Math.max(p.y, base + (floor(p.x, p.z) === null ? 2.45 : 1.7))
+      p.y = Math.max(p.y, base + (bridgeDeck(p.x, p.z) === null ? 2.45 : 1.7))
   }
 }
 export function landAtBow(p: { x: number; y: number; z: number }) {
@@ -113,7 +115,7 @@ export function landAtBow(p: { x: number; y: number; z: number }) {
     p.z < rim.front &&
     p.z >= bridge.z + bridge.front + 1
   ) {
-    if (floor(p.x, p.z) === null) {
+    if (bridgeDeck(p.x, p.z) === null) {
       const row = stations.find(
         (row) => Math.abs(p.z - bridge.z - row.z) < 1.14,
       )
@@ -285,75 +287,58 @@ function service(x: number, d: number) {
   return out
 }
 
-export function surface(x: number, z: number) {
+// The command terraces, between and around their consoles.
+function bridgeDeck(x: number, z: number) {
+  const depth = z - bridge.z,
+    side = Math.abs(x)
+  if (
+    side > bridge.width - 1.5 ||
+    depth < bridge.front + 0.95 ||
+    depth > bridge.rear
+  )
+    return null
+  for (const row of stations) {
+    if (
+      Math.abs(depth - row.z) < 1.14 &&
+      row.columns.some((x) => Math.abs(side - x) < 2.36)
+    )
+      return null
+  }
+  return bridge.height + deckLevel(depth)
+}
+function forwardSurface(x: number, z: number) {
   if (inRim(z)) return Math.abs(x) < 70 ? rim.height : null
-  if (z > rim.rear && z <= approach.start) return terrace(x, approach.start - z)
-  if (z < rim.front) {
-    const depth = z - bridge.z,
-      side = Math.abs(x)
-    if (
-      side > bridge.width - 1.5 ||
-      depth < bridge.front + 0.95 ||
-      depth > bridge.rear
-    )
-      return null
-    for (const row of stations) {
-      if (
-        Math.abs(depth - row.z) < 1.14 &&
-        row.columns.some((x) => Math.abs(side - x) < 2.36)
-      )
-        return null
-    }
-    return bridge.height + deckLevel(depth)
-  }
-  if (z <= -300) {
-    const d = -z
-    if (d <= 332) return Math.abs(x) >= 44.45 && Math.abs(x) <= 59 ? 2 : null
-    // The gravel trails pass through the fence line at the quay.
-    const trail = d <= farTrail + 10 && trailDistance(x, d) <= trailWidth(d)
-    if (
-      !trail &&
-      (d < meadow.south || d > meadow.north || Math.abs(x) > meadow.half)
-    )
-      return null
-    const h = valleyHeight(x, d)
-    if (h < -meadow.wade) return null
-    const top = solid(x, z)
-    return top === undefined ? h : top === Infinity ? null : Math.max(h, top)
-  }
+  return z > rim.rear ? terrace(x, approach.start - z) : bridgeDeck(x, z)
+}
+function valleySurface(x: number, z: number) {
+  const d = -z
+  if (d <= 332) return Math.abs(x) >= 44.45 && Math.abs(x) <= 59 ? 2 : null
+  // The gravel trails pass through the fence line at the quay.
+  const trail = d <= farTrail + 10 && trailDistance(x, d) <= trailWidth(d)
+  if (
+    !trail &&
+    (d < meadow.south || d > meadow.north || Math.abs(x) > meadow.half)
+  )
+    return null
+  const h = valleyHeight(x, d)
+  if (h < -meadow.wade) return null
+  const top = solid(x, z)
+  return top === undefined ? h : top === Infinity ? null : Math.max(h, top)
+}
+function quaySurface(x: number, z: number) {
   const crossing = bridges.some((b) => Math.abs(z - b) < 4.5)
   if (crossing && Math.abs(x) < 45) return 2
-  if (Math.abs(x) >= 44.45 && Math.abs(x) <= 59 && z <= 295) {
-    if (x < -56.65 && z >= deck.end && z <= rearEnd) return null
-    if (x <= deck.right && x >= deck.left && z <= rearEnd && z >= deck.end)
-      return deckHeight(z)
-    return 2
-  }
+  if (Math.abs(x) < 44.45 || Math.abs(x) > 59) return null
+  if (x < -56.65 && z >= deck.end && z <= rearEnd) return null
+  if (x <= deck.right && x >= deck.left && z <= rearEnd && z >= deck.end)
+    return deckHeight(z)
+  return 2
+}
 
-  return null
-}
-export function levels(x: number, z: number) {
-  const top = surface(x, z)
-  const below = z <= approach.start ? service(x, approach.start - z) : []
-  return top === null ? below : [top, ...below]
-}
-// Landing from flight stops at the first deck below the camera, so a pool or
-// planting bed in a court never drops the player into the service decks.
-export function landing(x: number, z: number, eye: number) {
-  const d = approach.start - z
-  const open =
-    x > well.left && x < well.right && d > well.start && d < well.open
-  if (d < 0 || d > capital.length || Math.abs(x) >= capital.half || open)
-    return floor(x, z, eye - 1.7)
-  if (eye > terraceLevel(d) - 2) return surface(x, z)
-  const below = service(x, d)
-  return below.length ? Math.min(...below) : null
-}
-// Where decks overlap, walking follows the level nearest the given height.
-// Without one, the uppermost level is used.
-export function floor(x: number, z: number, near = Infinity) {
+// The level nearest a height, or the uppermost if that is infinite.
+export function nearest(levels: number[], near: number) {
   let best: number | null = null
-  for (const h of levels(x, z))
+  for (const h of levels)
     if (
       best === null ||
       (near === Infinity
@@ -363,23 +348,35 @@ export function floor(x: number, z: number, near = Infinity) {
       best = h
   return best
 }
-
-// Decks a walker near the given height can stand on. A court and the service
-// deck beneath it are separated by a slab, so only one of them is in reach.
-// Water and planting have no deck, even where an aisle runs below them.
-export function decks(x: number, z: number, feet: number) {
-  const top = surface(x, z)
-  const upper = top === null ? [] : [top]
-  if (z > approach.start) return upper
-  const d = approach.start - z
-  const open =
-    x > well.left && x < well.right && d > well.start && d < well.open
-  if (open) return levels(x, z)
-  return feet > (top ?? terraceLevel(d)) - 2 ? upper : service(x, d)
+function forwardLevels(x: number, z: number) {
+  const top = forwardSurface(x, z)
+  const below = service(x, approach.start - z)
+  return top === null ? below : [top, ...below]
 }
-// Underside of whatever is overhead in the service decks. Only the tunnel
-// to the bow is low enough to matter to someone jumping.
-export function soffit(x: number, z: number, feet: number) {
+const inWell = (x: number, d: number) =>
+  x > well.left && x < well.right && d > well.start && d < well.open
+// Landing from flight stops at the first deck below the camera, so a pool or
+// planting bed in a court never drops the player into the service decks.
+function forwardLanding(x: number, z: number, eye: number) {
+  const d = approach.start - z
+  if (d > capital.length || Math.abs(x) >= capital.half || inWell(x, d))
+    return nearest(forwardLevels(x, z), eye - 1.7)
+  if (eye > terraceLevel(d) - 2) return forwardSurface(x, z)
+  const below = service(x, d)
+  return below.length ? Math.min(...below) : null
+}
+// A court and the service deck beneath it are separated by a slab, so only
+// one of them is in reach. Water and planting have no deck, even where an
+// aisle runs below them.
+function forwardDecks(x: number, z: number, feet: number) {
+  const d = approach.start - z
+  if (inWell(x, d)) return forwardLevels(x, z)
+  const top = forwardSurface(x, z)
+  if (feet > (top ?? terraceLevel(d)) - 2) return top === null ? [] : [top]
+  return service(x, d)
+}
+// Only the tunnel to the bow is low enough to matter to someone jumping.
+function forwardSoffit(x: number, z: number, feet: number) {
   const d = approach.start - z
   if (Math.abs(x) > capital.half || feet > 30) return Infinity
   return d > halls.tunnel - 2 && d <= capital.length ? 6.2 : Infinity
@@ -537,146 +534,172 @@ const forward =
 const civic = { district: 'Capital · 06', x: 0, yaw: 0 }
 const works = { district: 'Underworks · 07', near: worksFloor, yaw: 0 }
 
-export const destinations: Destination[] = [
-  {
-    id: 'quay',
-    district: 'Residential · 01',
-    contains: (_x, _y, z, fly) => !fly && z > -300,
-    name: 'Aster Quay',
-    view: 'Waterfront balcony',
-    x: -45.3,
-    z: -4,
-    yaw: -0.48,
-    pitch: 0.09,
-  },
-  {
-    id: 'rise',
-    district: 'Watershed · 02',
-    contains: watershed(300, 500),
-    name: 'Cedar Rise',
-    view: 'Woodland trail',
-    x: -trailX(399),
-    z: -399,
-    yaw: 0,
-    pitch: 0.1,
-  },
-  {
-    id: 'overlook',
-    district: 'Watershed · 02',
-    contains: watershed(500, 580),
-    name: 'Meridian Overlook',
-    view: 'Hilltop panorama',
-    x: 6 - trailX(overlook),
-    z: -overlook,
-    yaw: -0.37,
-    pitch: -0.065,
-  },
-  {
-    id: 'lake',
-    district: 'Watershed · 02',
-    contains: watershed(580, 1112),
-    name: 'Meridian Lake',
-    view: 'Western shore',
-    x: -112,
-    z: -750,
-    yaw: -1.72,
-    pitch: 0.01,
-  },
-  {
-    ...civic,
-    id: 'court',
-    name: 'Mirror Court',
-    view: 'Reflecting pool',
-    contains: forward(0, 407),
-    z: approach.start - 166,
-    pitch: 0.06,
-  },
-  {
-    ...civic,
-    id: 'plaza',
-    name: 'Assembly Plaza',
-    view: 'Civic halls and monument',
-    contains: forward(407, 658),
-    z: approach.start - 436,
-    pitch: 0.1,
-  },
-  {
-    ...civic,
-    id: 'terrace',
-    name: 'Star Terrace',
-    view: 'Lounges beneath the dome',
-    contains: forward(658, capital.length),
-    z: approach.start - 700,
-    pitch: 0.2,
-  },
-  command,
-  {
-    ...works,
-    id: 'turbines',
-    name: 'Turbine Hall',
-    view: 'Power deck beneath the courts',
-    contains: forward(0, halls.turbine, true),
-    x: 11,
-    z: approach.start - 28,
-    yaw: 0.42,
-    pitch: 0.08,
-  },
-  {
-    ...works,
-    id: 'cisterns',
-    name: 'Cistern Hall',
-    view: 'Water treatment basins',
-    contains: forward(halls.turbine, halls.riser, true),
-    x: 0,
-    z: approach.start - 183,
-    pitch: 0.06,
-  },
-  {
-    ...works,
-    id: 'sector',
-    name: 'Sector Nine',
-    view: 'Disused service deck',
-    contains: forward(halls.riser, capital.length, true),
-    x: 0,
-    z: approach.start - 566,
-    pitch: 0.02,
-  },
-  {
-    ...works,
-    id: 'keel',
-    name: 'Keel Gallery',
-    view: 'Forgotten window under the bow',
-    contains: forward(capital.length, 900, true),
-    x: 0,
-    z: approach.start - 852,
-    pitch: 0.12,
-  },
-  {
-    id: 'dome',
-    name: 'Forward Dome',
-    view: 'Panoramic promenade',
-    district: 'Bow · 05',
-    contains: (_x, _y, z) => z <= approach.start,
-    x: 0,
-    z: rim.front + 14,
-    altitude: 385,
-    yaw: 0,
-    pitch: 0.17,
-  },
-  {
-    id: 'habitat',
-    district: 'Free camera',
-    contains: (_x, _y, _z, fly) => fly,
-    name: 'Habitat overview',
-    view: 'Free flight above the quay',
-    x: -90,
-    z: 340,
-    altitude: 345,
-    yaw: -0.18,
-    pitch: -0.57,
-  },
-]
-
-export function areaAt(x: number, y: number, z: number, flying: boolean) {
-  return destinations.find((dest) => dest.contains(x, y, z, flying))
+// The zones as built so far. src/zones.ts assembles them.
+const quayEnd = 295
+export const quayZone: Zone = {
+  id: 'quay',
+  bounds: { x: [-60, 60], z: [-300, quayEnd] },
+  surface: quaySurface,
+  destinations: [
+    {
+      id: 'quay',
+      district: 'Residential · 01',
+      contains: (x, _y, z, fly) =>
+        !fly && z > -300 && z <= quayEnd && Math.abs(x) <= 60,
+      name: 'Aster Quay',
+      view: 'Waterfront balcony',
+      x: -45.3,
+      z: -4,
+      yaw: -0.48,
+      pitch: 0.09,
+    },
+  ],
+}
+export const valleyZone: Zone = {
+  id: 'valley',
+  bounds: { x: [-meadow.half, meadow.half], z: [-meadow.north, -300] },
+  surface: valleySurface,
+  destinations: [
+    {
+      id: 'rise',
+      district: 'Watershed · 02',
+      contains: watershed(300, 500),
+      name: 'Cedar Rise',
+      view: 'Woodland trail',
+      x: -trailX(399),
+      z: -399,
+      yaw: 0,
+      pitch: 0.1,
+    },
+    {
+      id: 'overlook',
+      district: 'Watershed · 02',
+      contains: watershed(500, 580),
+      name: 'Meridian Overlook',
+      view: 'Hilltop panorama',
+      x: 6 - trailX(overlook),
+      z: -overlook,
+      yaw: -0.37,
+      pitch: -0.065,
+    },
+    {
+      id: 'lake',
+      district: 'Watershed · 02',
+      contains: watershed(580, 1112),
+      name: 'Meridian Lake',
+      view: 'Western shore',
+      x: -112,
+      z: -750,
+      yaw: -1.72,
+      pitch: 0.01,
+    },
+  ],
+}
+// The capital, the service decks under it and the bow share one stretch of
+// the ship and overlap, so they answer together.
+export const forwardZone: Zone = {
+  id: 'forward',
+  bounds: { x: [-70, 70], z: [-Infinity, approach.start] },
+  surface: forwardSurface,
+  under: (x, z) => service(x, approach.start - z),
+  decks: forwardDecks,
+  landing: forwardLanding,
+  soffit: forwardSoffit,
+  gates: [{ stop: 4, end: 1, label: 'Capital terraces' }],
+  destinations: [
+    {
+      ...civic,
+      id: 'court',
+      name: 'Mirror Court',
+      view: 'Reflecting pool',
+      contains: forward(0, 407),
+      z: approach.start - 166,
+      pitch: 0.06,
+    },
+    {
+      ...civic,
+      id: 'plaza',
+      name: 'Assembly Plaza',
+      view: 'Civic halls and monument',
+      contains: forward(407, 658),
+      z: approach.start - 436,
+      pitch: 0.1,
+    },
+    {
+      ...civic,
+      id: 'terrace',
+      name: 'Star Terrace',
+      view: 'Lounges beneath the dome',
+      contains: forward(658, capital.length),
+      z: approach.start - 700,
+      pitch: 0.2,
+    },
+    command,
+    {
+      ...works,
+      id: 'turbines',
+      name: 'Turbine Hall',
+      view: 'Power deck beneath the courts',
+      contains: forward(0, halls.turbine, true),
+      x: 11,
+      z: approach.start - 28,
+      yaw: 0.42,
+      pitch: 0.08,
+    },
+    {
+      ...works,
+      id: 'cisterns',
+      name: 'Cistern Hall',
+      view: 'Water treatment basins',
+      contains: forward(halls.turbine, halls.riser, true),
+      x: 0,
+      z: approach.start - 183,
+      pitch: 0.06,
+    },
+    {
+      ...works,
+      id: 'sector',
+      name: 'Sector Nine',
+      view: 'Disused service deck',
+      contains: forward(halls.riser, capital.length, true),
+      x: 0,
+      z: approach.start - 566,
+      pitch: 0.02,
+    },
+    {
+      ...works,
+      id: 'keel',
+      name: 'Keel Gallery',
+      view: 'Forgotten window under the bow',
+      contains: forward(capital.length, 900, true),
+      x: 0,
+      z: approach.start - 852,
+      pitch: 0.12,
+    },
+    {
+      id: 'dome',
+      name: 'Forward Dome',
+      view: 'Panoramic promenade',
+      district: 'Bow · 05',
+      contains: (_x, _y, z) => z <= approach.start,
+      x: 0,
+      z: rim.front + 14,
+      altitude: 385,
+      yaw: 0,
+      pitch: 0.17,
+    },
+  ],
+}
+// Names wherever no zone does, in flight.
+export const overview: Destination = {
+  id: 'habitat',
+  district: 'Free camera',
+  contains: (_x, _y, _z, fly) => fly,
+  name: 'Habitat overview',
+  view: 'Free flight above the quay',
+  x: -90,
+  z: 340,
+  altitude: 345,
+  yaw: -0.18,
+  pitch: -0.57,
 }

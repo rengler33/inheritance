@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { floor, bridges } from '../src/ship.ts'
+import { bridges } from '../src/ship.ts'
+import { floor } from '../src/zones.ts'
 test('balcony, ramp, both bridges and opposite quay form a walkable loop', () => {
   const [north, south] = bridges
   const route = [
@@ -67,7 +68,7 @@ test('following either railing reaches the trail entrance', () => {
     }
 })
 
-import { destinations, areaAt } from '../src/ship.ts'
+import { destinations, areaAt } from '../src/zones.ts'
 test('jump targets have unique IDs, valid positions and matching area labels', () => {
   assert.equal(new Set(destinations.map((d) => d.id)).size, destinations.length)
   for (const d of destinations) {
@@ -101,11 +102,9 @@ import {
   worksFloor,
   basins,
   risers,
-  levels,
   pews,
-  landing,
-  surface,
 } from '../src/ship.ts'
+import { landing, levels, surface } from '../src/zones.ts'
 test('bridge terraces have continuous routes to the window and both wings', () => {
   let last = bridge.height + 10
   for (let z = bridge.rear - 2; z >= bridge.front + 1; z -= 0.25) {
@@ -301,7 +300,8 @@ test('the promenade and dome boundary follow the whole circumference', () => {
 })
 
 import { body, gait, stride, hop } from '../src/body.ts'
-import { decks, soffit, coping } from '../src/ship.ts'
+import { coping } from '../src/ship.ts'
+import { decks, soffit } from '../src/zones.ts'
 
 // Run the controller at 60 frames a second until a condition or a time limit.
 function play(

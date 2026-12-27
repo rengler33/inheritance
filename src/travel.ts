@@ -1,5 +1,6 @@
 import { lines, type Station } from './timetable'
-import { destinations, type Destination } from './ship'
+import type { Destination } from './ship'
+import { destinations } from './zones'
 
 export function setupTravel(
   jump: (destination: Destination) => void,

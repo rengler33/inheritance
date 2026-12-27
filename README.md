@@ -20,9 +20,19 @@ Press J to open the jump menu. Click a destination or use the up and down arrows
 
 The habitat starts at 09:00. In the J menu, drag the Habitat time slider or choose Sunrise, Midday, Sunset or Midnight to hold the lighting there. Check Auto cycle to resume when you close the menu. At the default 60× speed, a full day takes 24 minutes. The menu pauses travel and the clock while you preview the lighting. Train and elevator speeds are independent of the daylight cycle.
 
-Walking physics live in `src/body.ts`, which knows nothing about the ship. `decks` in `src/ship.ts` tells it which floors are in reach at a position and `soffit` gives the ceiling. To make something climbable, return its top from `surface`. Trees and boulders register themselves with `plant` as the scene places them.
+Walking physics live in `src/body.ts`, which knows nothing about the ship. `decks` in `src/zones.ts` tells it which floors are in reach at a position and `soffit` gives the ceiling. To make something climbable, return its top from its zone's `surface`. Trees and boulders register themselves with `plant` as the scene places them.
 
-To add a stop, add its position, view angles and area bounds to the destinations list in `src/ship.ts`. Put its preview in `public/views/<id>.jpg`. The flight overview is the fallback for unrecognized areas, so keep it last.
+### Adding a zone
+
+A zone is a walkable stretch of the ship. Describe it with the `Zone` type in `src/zones.ts` and add it to the list at the end of that file. The quay, valley and forward zones in `src/ship.ts` are examples.
+
+- `bounds` is its footprint, which must not overlap another zone. `surface` gives the top deck at a position and `under` any decks below it.
+- `destinations` are its stops in the jump menu, each with a position, view angles and the area it names. Put a preview in `public/views/<id>.jpg`.
+- `gates` open an end of an Express terrace so players can walk off it. End 1 faces the bow and -1 the stern. The floor there must be 33 metres up, level with the terrace. The railing at that end is left out.
+- `lifts` join two landings inside the zone. Keep the shaft solid and draw it. The cabin and the ride are supplied.
+- `clearing` removes the distant scenery and sinks its ground so the zone can draw its own. Other scenery stays where it was.
+
+Draw the zone from `build` in `src/world.ts`. Restore `seed` afterwards, as the capital does, to leave the quay unchanged. Walking assumes that down is -Y, so a zone should stay within about 250 metres of the quay's centre line. The Ring's other stops need a rotated frame first.
 
 Press F for free flight. Steer with the mouse, use Q to descend toward the hull and E to rise toward the spine. Hold Shift for long distances. F returns to the surface when above a walking route or the valley floor, and resets to the balcony elsewhere. Flight passes through buildings. It eases in and out of its speed and keeps your momentum when you take off at a run.
 
@@ -59,6 +69,15 @@ Take the escalator under the glass canopy in Terminal Court, or choose a hall in
 
 F lands on the deck below you. Above a court, it never drops you through a pool or bed into the halls. Flight is free under the promenade and the command deck.
 
+## Hearth Fields
+
+Take the elevator down from the Hearth Fields Express platform and walk off the forward end of the terrace, or choose a place in J.
+
+- **Crop Terraces** step down the hillside in five tiers. Each has one ramp, on alternate sides.
+- **Packing Hall** is inside the hill. Enter it from the yard under the station or through the tunnel from the lower fields.
+- **Fieldwatch** is a balcony above the terraces. Press E beside the lift in the hall to ride up, and again to finish the ride early.
+- **Lower Fields** has the glasshouses and open ground out to the edge of the zone.
+
 ## Riding the trains
 
 Walk north from either bank toward Cedar Rise and press T at the lift beneath Aster Junction. Alternatively press J and select any station. The four-stop Ring circles the hull. The five-stop Express runs lengthwise on a suspended guideway about 100 m below the surface of the luminous spine. The station list in `src/timetable.ts` feeds the jump menu and the departure displays.
@@ -71,7 +90,7 @@ Walk north from either bank toward Cedar Rise and press T at the lift beneath As
 
 ## Prototype scope
 
-The 12 km by 3 km cylinder is modeled in the rotating reference frame, with a design capacity of 300,000. Aster Quay, the Meridian valley, the capital courts, the service decks beneath them and station platforms have walkable surfaces. Other districts, woodlands, reservoirs and farms are simplified scenery for flight. Light and reflections are approximations. Buildings have no interiors yet. Characters and interactions are deferred.
+The 12 km by 3 km cylinder is modeled in the rotating reference frame, with a design capacity of 300,000. Aster Quay, the Meridian valley, the capital courts, the service decks beneath them, Hearth Fields and station platforms have walkable surfaces. Other districts, woodlands, reservoirs and farms are simplified scenery for flight. Light and reflections are approximations. Buildings have no interiors yet. Characters and interactions are deferred.
 
 ## Environment assets
 

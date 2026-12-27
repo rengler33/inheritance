@@ -1,6 +1,7 @@
 import { expressZ } from './timetable'
 import * as T from 'three'
 import { ship, smooth } from './ship'
+import { clearance } from './zones'
 
 const R = ship.radius,
   L = ship.length,
@@ -78,11 +79,14 @@ export function districts(
     const a = p.getX(i),
       z = -p.getY(i)
     const { height, urban, farm, water, valley, distance } = survey(a, z)
-    p.setXYZ(i, (R - height) * Math.sin(a), R - (R - height) * Math.cos(a), z)
+    // Sink below the ground that a cleared zone draws for itself.
+    const open = clearance(a * R, z)
+    const r = R - T.MathUtils.lerp(-6, height, smooth(0, 140, open))
+    p.setXYZ(i, r * Math.sin(a), R - r * Math.cos(a), z)
     clay.setHex(
       water
         ? 0x357786
-        : distance < 0
+        : distance < 0 || open < 0
           ? 0x626e47
           : urban
             ? 0x69746e
@@ -143,7 +147,8 @@ export function districts(
       )
   }
   const obj = new T.Object3D()
-  let count = 0
+  let count = 0,
+    standing = 0
   const palette = [0x75969e, 0xc6b9aa, 0x687882, 0xb8bdb1]
   for (let i = -64; i < 64; i++) {
     const a = ((i + 0.5) * tau) / 128
@@ -157,6 +162,12 @@ export function districts(
         landingDistance(a, z) < 85
       )
         continue
+      // Scenery in a clearing still takes its random numbers and is then left
+      // out, so that adding a zone does not reshuffle the rest of the ship.
+      const cleared = clearance(a * R, z) < 120
+      const put: Place = (...item) => {
+        if (!cleared) place(...item)
+      }
       if (urban) {
         if (rand() < 0.19) continue
         const tint = palette[Math.floor(rand() * palette.length)]
@@ -164,11 +175,11 @@ export function districts(
         const width = 32 + rand() * 24,
           depth = 48 + rand() * 48
         const base = height + 10
-        place(a, height - 2, z, 65, 24, 110, 0x87918a)
-        place(a, base + h * 0.5, z, width, h, depth, tint, glass)
-        place(a, base + h, z, width + 3, 2, depth + 3, 0xe4ded0)
+        put(a, height - 2, z, 65, 24, 110, 0x87918a)
+        put(a, base + h * 0.5, z, width, h, depth, tint, glass)
+        put(a, base + h, z, width + 3, 2, depth + 3, 0xe4ded0)
         if (h > 53) {
-          place(
+          put(
             a,
             base + h * 1.14,
             z,
@@ -178,7 +189,7 @@ export function districts(
             0x7095a6,
             glass,
           )
-          place(
+          put(
             a,
             base + h * 1.28,
             z,
@@ -188,19 +199,19 @@ export function districts(
             0xedd7b2,
             light,
           )
-          place(a, base + h * 0.5, z - depth * 0.5, 6, h + 8, 8, 0xc7c3b6)
-        } else place(a, base + h + 2, z, width * 0.6, 4, depth * 0.56, 0x50616a)
+          put(a, base + h * 0.5, z - depth * 0.5, 6, h + 8, 8, 0xc7c3b6)
+        } else put(a, base + h + 2, z, width * 0.6, 4, depth * 0.56, 0x50616a)
       } else if (farm) {
         const crop = [0xc5a24c, 0x99a255, 0x608344, 0x8e6f47][
           (i + 128 + Math.floor(j / 2) + 48) % 4
         ]
-        place(a, height - 1, z, 70, 3, 120, crop)
+        put(a, height - 1, z, 70, 3, 120, crop)
         for (let k = -2; k <= 2; k++)
-          place(a + (k * 13) / R, height + 1, z, 8, 1.3, 116, crop)
+          put(a + (k * 13) / R, height + 1, z, 8, 1.3, 116, crop)
         if ((i + j) % 9 === 0) {
           for (const offset of [-29, 29]) {
-            place(a, height + 4, z + offset, 52, 7, 24, 0xb0d4cc, glass)
-            place(a, height + 8, z + offset, 54, 1, 25, 0xd8e8df)
+            put(a, height + 4, z + offset, 52, 7, 24, 0xb0d4cc, glass)
+            put(a, height + 8, z + offset, 54, 1, 25, 0xd8e8df)
           }
         }
       } else {
@@ -223,15 +234,15 @@ export function districts(
           obj.rotation.set(0, rand() * tau, b, 'ZXY')
           obj.scale.set(size, size * (0.46 + rand() * 0.52), size)
           obj.updateMatrix()
-          woods.setMatrixAt(count, obj.matrix)
-          woods.setColorAt(
-            count++,
-            clay.setHSL(0.22 + rand() * 0.1, 0.32, 0.034 + rand() * 0.085),
-          )
+          count++
+          clay.setHSL(0.22 + rand() * 0.1, 0.32, 0.034 + rand() * 0.085)
+          if (cleared) continue
+          woods.setMatrixAt(standing, obj.matrix)
+          woods.setColorAt(standing++, clay)
         }
       }
     }
   }
-  woods.count = count
+  woods.count = standing
   scene.add(woods)
 }

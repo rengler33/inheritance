@@ -28,22 +28,31 @@ import {
   command,
   constrainFlight,
   landAtBow,
-  landing,
   rim,
   onRim,
   rimRadius,
   inRim,
-  approach,
   bridge,
   bow,
-  floor,
   ship,
-  destinations,
-  areaAt,
-  decks,
-  soffit,
   type Destination,
 } from './ship'
+import {
+  areaAt,
+  decks,
+  destinations,
+  entering,
+  floor,
+  gateAt,
+  gates,
+  gateZ,
+  landing,
+  liftAt,
+  lifts,
+  soffit,
+  terrace,
+  type Landing,
+} from './zones'
 const canvas = document.querySelector('canvas')!
 // Resolve centimetre-scale gaps between pavement and supports even from the spine.
 const renderer = new T.WebGLRenderer({
@@ -100,6 +109,8 @@ type Ride = {
   seconds: number
   target: Platform | null
   through?: boolean
+  // Set for a lift within a zone, which ends on foot.
+  exit?: Landing
 }
 let ride: Ride | null = null
 let quaySide = -1
@@ -188,6 +199,29 @@ function liftName(at: Platform | null) {
   if (!at) return 'Aster Quay'
   return lines[at.line].stops[at.stop] + (at.lower ? ' Terrace' : '')
 }
+// The zone lift within reach, if the player is on foot beside one.
+function besideLift() {
+  if (ride || flying || platform || aboard !== null) return
+  return liftAt(pos.x, pos.y - gait.eye, pos.z)
+}
+function rideZoneLift() {
+  const beside = besideLift()
+  if (!beside) return
+  const { index, lift, up } = beside
+  const [from, exit] = up ? [lift.low, lift.high] : [lift.high, lift.low]
+  ride = {
+    cabin: cabins.length - lifts.length + index,
+    start: from.y,
+    end: exit.y,
+    began: time,
+    seconds: lift.seconds,
+    target: null,
+    exit,
+  }
+  yaw = 0
+  pitch = -0.1
+  mode(false)
+}
 function startLift(cabin: number, up: boolean, target: Platform | null) {
   const long = cabin < lines[1].stops.length
   const low = long ? ringFloor : 2,
@@ -223,9 +257,16 @@ function rideLocal(up: boolean) {
 }
 function finishLift() {
   if (!ride) return
-  const { target, end, cabin, through } = ride
+  const { target, end, cabin, through, exit } = ride
   cabins[cabin].position.y = end
   ride = null
+  if (exit) {
+    pos.set(exit.x, exit.y + gait.eye, exit.z)
+    yaw = exit.yaw
+    pitch = -0.08
+    mode(false)
+    return
+  }
   if (through) {
     rideLocal(false)
     return
@@ -253,7 +294,7 @@ function railInfo() {
   }
   if (ride) {
     const up = ride.end > ride.start
-    set(el('place'), ride.through ? 'Aster Quay' : liftName(ride.target))
+    set(el('place'), ride.exit?.name ?? (ride.through ? 'Aster Quay' : liftName(ride.target)))
     set(el('district'), up ? 'Ascending' : 'Descending')
     show(
       (up ? '↑  ' : '↓  ') +
@@ -266,11 +307,13 @@ function railInfo() {
     return true
   }
   if (platform?.lower) {
+    const { stop } = platform
+    const exit = gates.find((g) => g.stop === stop)
     set(el('place'), liftName(platform))
     set(el('district'), 'Observation deck')
     show(
-      platform.stop === forward.stop
-        ? 'Capital terraces · Walk beyond platform end'
+      exit
+        ? exit.label + ' · Walk beyond platform end'
         : 'Express elevator',
       'E  Ascend to ' + lines[1].stops[platform.stop],
     )
@@ -325,7 +368,13 @@ function railInfo() {
     info.hidden = true
     return false
   }
+  const beside = besideLift()
   if (atLift()) show('Aster Junction', 'T  Take lift to platform')
+  else if (beside) {
+    const { lift, up } = beside
+    const to = up ? lift.high : lift.low
+    show('Lift', 'E  ' + (up ? 'Ascend' : 'Descend') + ' to ' + to.name)
+  }
   else info.hidden = true
   return false
 }
@@ -387,6 +436,7 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (e.code === 'KeyT') board()
+  if (e.code === 'KeyE') rideZoneLift()
   if (platform && (platform.line === 1 || platform.stop === 0)) {
     if (e.code === 'KeyE') rideExpress(platform)
     else if (e.code === 'KeyG') {
@@ -557,11 +607,15 @@ function move(dt: number) {
     local.x += me.vx * dt
     local.z += me.vz * dt
     local.y = 1 + gait.eye + me.y
-    if (platform.lower && platform.stop === forward.stop && local.x >= 44) {
+    // A terrace may be open at either end onto the zone beside it.
+    const gate = (end: number) =>
+      platform?.lower ? gateAt(platform.stop, end) : undefined
+    const exit = gate(Math.sign(local.x))
+    if (exit && Math.abs(local.x) >= terrace.reach) {
       pos.set(
         T.MathUtils.clamp(local.z - 16, -13, -4),
-        approach.height + gait.eye + me.y,
-        approach.start,
+        ringFloor + gait.eye + me.y,
+        gateZ(exit),
       )
       platform = null
       yaw += Math.PI / 2
@@ -571,8 +625,8 @@ function move(dt: number) {
     }
     const along = T.MathUtils.clamp(
       local.x,
-      -39,
-      platform.lower && platform.stop === forward.stop ? 44 : 39,
+      gate(-1) ? -terrace.reach : -39,
+      gate(1) ? terrace.reach : 39,
     )
     const across = T.MathUtils.clamp(local.z, 2.7, 11)
     if (along !== local.x) me.vx = 0
@@ -634,19 +688,15 @@ function move(dt: number) {
     return
   }
   enter('world')
-  if (
-    pos.z <= approach.start &&
-    pos.z + me.vz * dt > approach.start &&
-    Math.abs(pos.x - approach.x) < 4.65 &&
-    pos.y > approach.height
-  ) {
+  const entry = entering(pos.x, pos.y, pos.z, pos.z + me.vz * dt)
+  if (entry) {
     const x = pos.x,
       { vx, vz } = me,
       view = [yaw - Math.PI / 2, pitch]
-    arrive({ ...forward, lower: true })
-    local.set(43.95, 1 + gait.eye, x + 16)
+    arrive({ line: 1, stop: entry.stop, lower: true })
+    local.set(entry.end * (terrace.reach - 0.05), 1 + gait.eye, x + 16)
     ;[yaw, pitch] = view
-    pos.copy(local).applyMatrix4(landingFrame(forward.stop))
+    pos.copy(local).applyMatrix4(landingFrame(entry.stop))
     carry('platform', -vz, vx)
     return
   }
