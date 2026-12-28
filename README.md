@@ -6,7 +6,7 @@ Play it at <https://rengler33.github.io/inheritance/>. Every push to `main` runs
 
 ## Play locally
 
-Use Node.js 24 or newer. Run `npm ci` and `npm run dev`, then open the local URL Vite prints in a desktop browser with WebGL 2. Use `npm test` for walking route and movement checks and `npm run build` for type checking and a production build.
+Use Node.js 24 or newer. Run `npm ci` and `npm run dev`, then open <http://localhost:20800> in a desktop browser with WebGL 2. Use `npm test` for walking route and movement checks and `npm run build` for type checking and a production build.
 
 Click the scene to capture the mouse. Escape releases it. Arrow keys also turn the camera. Walk with WASD, hold Shift to run, press Space to jump and press H to hide the display. P shows the frame rate, the slowest recent frame and how much is being drawn.
 

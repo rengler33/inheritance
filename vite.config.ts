@@ -5,6 +5,8 @@ import { defineConfig } from 'vite'
 // /inheritance/ subpath. The atlas ships alongside the game.
 export default defineConfig({
   base: './',
+  server: { port: Number(process.env.PORT ?? 20800), strictPort: true },
+  preview: { port: 20802, strictPort: true },
   build: {
     rollupOptions: {
       input: {
