@@ -33,7 +33,9 @@ A zone is a walkable stretch of the ship. Describe it with the `Zone` type in `s
 - `lifts` join two landings inside the zone. Keep the shaft solid and draw it. The cabin and the ride are supplied.
 - `clearing` removes the distant scenery and sinks its ground so the zone can draw its own. Other scenery stays where it was.
 
-Draw the zone from `build` in `src/world.ts`. Restore `seed` afterwards, as the capital does, to leave the quay unchanged. Walking assumes that down is -Y, so a zone should stay within about 250 metres of the quay's centre line. The Ring's other stops need a rotated frame first.
+Draw the zone from `build` in `src/world.ts`. Restore `seed` afterwards, as the capital does, to leave the quay unchanged. Down is -Y in these zones, so keep them within about 250 metres of the quay's centre line.
+
+A zone at one of the Ring's other stops is laid out as though the ship had been turned to bring that stop to the bottom, so it uses the same coordinates and walking code. List it in `around` in `src/zones.ts` with its angle, and draw it in a group turned by the same angle. `ringGates` opens the back rail of the platform. The light falls from the spine overhead wherever the player is; see `overhead`.
 
 Press F for free flight. Steer with the mouse, use Q to descend toward the hull and E to rise toward the spine. Hold Shift for long distances. F returns to the surface when above a walking route or the valley floor, and resets to the balcony elsewhere. Flight passes through buildings. It eases in and out of its speed and keeps your momentum when you take off at a run.
 
@@ -96,6 +98,12 @@ The working end of the ship, below Aft Terminal. Take the elevator down from the
 - **Repair Dock** is the floor below. Press E beside the lift to ride between it and the gantry.
 - **Machine Shop** has one door to the dock and another to the yard under the station.
 - **Crew Quarters** are two terraces of homes. Ramps lead from the gantry down through both to the dock.
+
+## Zenith Gardens
+
+A loop of courts beside the Ring platform on the far side of the ship, directly above the quay. Take the Ring to Zenith Gardens and go through the Amber Gate in the back rail, or press J. The Sky Walk climbs to the Quay Eye, where E looks through a telescope trained on Aster Quay. Look around with the mouse or arrow keys, and press E or walk to step back. From there the path descends to the Moon Grove and the Violet Court, and returns to the gate.
+
+The layout is in `src/zenith.ts`. `src/zenith-scene.ts` is a plain blockout until the garden is modelled from `docs/zenith-gardens`.
 
 ## Riding the trains
 

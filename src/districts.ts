@@ -71,8 +71,10 @@ export function districts(
   light: T.Material,
   rand: () => number,
 ) {
-  const ground = new T.PlaneGeometry(tau, L, 320, 384)
+  const [columns, rows] = [320, 384]
+  const ground = new T.PlaneGeometry(tau, L, columns, rows)
   const p = ground.getAttribute('position')
+  const levels = new Float32Array(p.count)
   const colors = []
   const clay = new T.Color()
   for (let i = 0; i < p.count; i++) {
@@ -80,8 +82,9 @@ export function districts(
       z = -p.getY(i)
     const { height, urban, farm, water, valley, distance } = survey(a, z)
     // Sink below the ground that a cleared zone draws for itself.
-    const open = clearance(a * R, z)
-    const r = R - T.MathUtils.lerp(-6, height, smooth(0, 140, open))
+    const open = clearance(a, z)
+    levels[i] = T.MathUtils.lerp(-6, height, smooth(0, 140, open))
+    const r = R - levels[i]
     p.setXYZ(i, r * Math.sin(a), R - r * Math.cos(a), z)
     clay.setHex(
       water
@@ -97,6 +100,19 @@ export function districts(
                 : 0x728743,
     )
     colors.push(...clay.multiplyScalar(0.75 + rand() * 0.4).toArray())
+  }
+  // Height of the ground as drawn, which cuts the sharpest peaks short.
+  function drawn(a: number, z: number) {
+    const u = T.MathUtils.clamp(a / tau + 0.5, 0, 0.99999) * columns,
+      v = T.MathUtils.clamp(z / L + 0.5, 0, 0.99999) * rows
+    const i = Math.floor(u) + Math.floor(v) * (columns + 1)
+    const near = T.MathUtils.lerp(levels[i], levels[i + 1], u % 1)
+    const far = T.MathUtils.lerp(
+      levels[i + columns + 1],
+      levels[i + columns + 2],
+      u % 1,
+    )
+    return T.MathUtils.lerp(near, far, v % 1)
   }
   ground.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   ground.computeVertexNormals()
@@ -164,7 +180,7 @@ export function districts(
         continue
       // Scenery in a clearing still takes its random numbers and is then left
       // out, so that adding a zone does not reshuffle the rest of the ship.
-      const cleared = clearance(a * R, z) < 120
+      const cleared = clearance(a, z) < 120
       const put: Place = (...item) => {
         if (!cleared) place(...item)
       }
@@ -229,7 +245,8 @@ export function districts(
           )
             continue
           const size = 8 + rand() * 16,
-            r = R - site.height - size * 0.06
+            height = Math.min(site.height, drawn(b, q)),
+            r = R - height - size * 0.06
           obj.position.set(r * Math.sin(b), R - r * Math.cos(b), q)
           obj.rotation.set(0, rand() * tau, b, 'ZXY')
           obj.scale.set(size, size * (0.46 + rand() * 0.52), size)

@@ -1,9 +1,9 @@
 import { lines, type Station } from './timetable'
 import type { Destination } from './ship'
-import { destinations } from './zones'
+import { places } from './zones'
 
 export function setupTravel(
-  jump: (destination: Destination) => void,
+  jump: (destination: Destination, angle: number) => void,
   reset: () => void,
   arrive: (station: Station) => void,
 ) {
@@ -18,9 +18,9 @@ export function setupTravel(
     })),
   )
   const entries = [
-    ...destinations.map((destination) => ({
-      ...destination,
-      go: () => jump(destination),
+    ...places.map(({ place, angle }) => ({
+      ...place,
+      go: () => jump(place, angle),
     })),
     ...stops,
   ]

@@ -2,7 +2,7 @@ import { air } from './sky'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { ship } from './ship'
-import { gateAt, lifts } from './zones'
+import { gateAt, lifts, ringGateAt } from './zones'
 import {
   lines,
   trains,
@@ -303,6 +303,7 @@ export function railway(scene: T.Scene) {
         box(i, 4, 11.47, 0.13, 5.8, 0.04, route.color, lit)
         box(i, 1, 7.7, 0.044, 0.018, 9, steel)
       }
+      const way = line === 0 ? ringGateAt(stop) : undefined
       const barriers =
         line === 1
           ? [
@@ -314,7 +315,12 @@ export function railway(scene: T.Scene) {
                 [-39, -2.5],
                 [2.5, 39],
               ]
-            : [[-44, 44]]
+            : way
+              ? [
+                  [-44, way.from],
+                  [way.to, 44],
+                ]
+              : [[-44, 44]]
       for (const [a, b] of barriers) {
         box((a + b) / 2, 1.62, 12.1, b - a, 1.24, 0.17, steel)
         box((a + b) / 2, 2.28, 12.1, b - a, 0.09, 0.23, route.color, lit)

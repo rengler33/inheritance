@@ -27,10 +27,9 @@ export function scatter<M extends T.Object3D>(batch: M, grain: number) {
 }
 
 // Reflections render with cameras of their own, which see only layer 0.
-export const reflected = (camera: T.Camera) =>
-  !camera.layers.isEnabled(direct)
+export const reflected = (camera: T.Camera) => !camera.layers.isEnabled(direct)
 
-export function detail(scene: T.Scene, camera: T.Camera) {
+export function detail(scene: T.Scene, camera: T.PerspectiveCamera) {
   camera.layers.enable(direct)
   scene.updateMatrixWorld()
   const meshes: { mesh: T.Mesh; sphere: T.Sphere }[] = []
@@ -41,14 +40,23 @@ export function detail(scene: T.Scene, camera: T.Camera) {
     meshes.push({ mesh, sphere: owner.boundingSphere! })
   })
   const world = new T.Sphere()
+  const widest = Math.tan(T.MathUtils.degToRad(camera.fov / 2))
   return () => {
+    // A telescope brings everything closer.
+    const zoom = Math.tan(T.MathUtils.degToRad(camera.fov / 2)) / widest
     for (const { mesh, sphere } of meshes) {
       world.copy(sphere).applyMatrix4(mesh.matrixWorld)
-      const distance = world.center.distanceTo(camera.position)
+      const distance = Math.max(
+        world.center.distanceTo(camera.position) * zoom,
+        world.containsPoint(camera.position) ? 0 : world.radius * 1.001,
+      )
       const { grain } = mesh.userData
       const layer = layerFor(world.radius, distance)
       const each = grain
-        ? layerFor(grain, distance - world.radius)
+        ? layerFor(
+            grain,
+            (world.center.distanceTo(camera.position) - world.radius) * zoom,
+          )
         : everywhere
       mesh.layers.set(Math.max(layer, each))
     }

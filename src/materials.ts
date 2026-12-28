@@ -327,7 +327,7 @@ export function atmosphere(scene: T.Scene) {
       Object.assign(shader.uniforms, air)
       shader.fragmentShader =
         `varying vec3 airRay;
-         uniform float night,mist,drift;
+         uniform float night,mist,drift,haze;
          uniform vec3 skyTint,beam,solar;
          uniform sampler2D weather;
          float clouds(vec2 xz){
@@ -342,13 +342,13 @@ export function atmosphere(scene: T.Scene) {
           vec3 dir=normalize(airRay);
           float towardSun=max(0.,dot(dir,solar));
           float glow=pow(towardSun,10.);
-          float depth=1.-exp(-dist*(.00043+.000000035*dist)*(1.-night*.58));
+          float depth=1.-exp(-dist*(.00043+.000000035*dist)*(1.-night*.58)*haze);
           vec3 sky=mix(skyTint,beam,glow*.72*beam.r);
           // Integrate exponential valley mist between the eye and the surface.
           float h0=max(cameraPosition.y,0.)/25.;
           float h1=max(cameraPosition.y+airRay.y,0.)/25.;
           float mistDensity=abs(h1-h0)<.01?exp(-h0):(exp(-h0)-exp(-h1))/(h1-h0);
-          depth=1.-(1.-depth)*exp(-mist*mistDensity*dist*.003);
+          depth=1.-(1.-depth)*exp(-mist*mistDensity*dist*.003*haze);
           // Preserve cool shadow detail on unlit paths after tone mapping.
           vec3 lift=vec3(.026,.047,.082)*night;
           gl_FragColor.rgb=mix(lift+(1.-lift)*gl_FragColor.rgb,sky,depth);
@@ -358,19 +358,19 @@ export function atmosphere(scene: T.Scene) {
           if(hit>0. && hit<dist){
             vec3 point=cameraPosition+dir*hit;
             float edge=1.-smoothstep(740.,990.,abs(point.x));
-            float opacity=clouds(point.xz)*edge*smoothstep(0.,140.,hit)*exp(-hit*.00042);
+            float opacity=clouds(point.xz)*edge*smoothstep(0.,140.,hit)*exp(-hit*.00042)*haze;
             gl_FragColor.rgb=mix(gl_FragColor.rgb,skyTint*.86+beam*.39,opacity*.65);
           }
           if(cameraPosition.y<top && beam.r>.01 && dist>30.){
             float extent=min(min(dist,1150.),dir.y>0.?hit:1150.);
-            vec2 slope=solar.xz/solar.y;
+            vec2 slope=solar.xz/max(solar.y,.15);
             vec2 start=cameraPosition.xz+slope*(top-cameraPosition.y);
             vec2 delta=(dir.xz-dir.y*slope)*extent/7.;
             float scatter=0.;
             for(int i=0;i<7;i++){
               scatter+=1.-clouds(start+(float(i)+.5)*delta);
             }
-            gl_FragColor.rgb+=beam*(.04+.19*glow)*scatter/7.*(1.-exp(-max(0.,extent-30.)*.002));
+            gl_FragColor.rgb+=beam*(.04+.19*glow)*scatter/7.*(1.-exp(-max(0.,extent-30.)*.002))*haze;
           }
         #endif
       `,

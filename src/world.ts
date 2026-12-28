@@ -2,6 +2,7 @@ import { districts } from './districts'
 import { capitalDistrict, reflectingPool } from './capital'
 import { aftWorks } from './aft-scene'
 import { northBasin } from './basin-scene'
+import { zenithGardens } from './zenith-scene'
 import { hearthFields } from './hearth-scene'
 import { valley } from './valley'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -570,6 +571,8 @@ export function build(scene: T.Scene) {
   northBasin(scene, { box, tree, hedge, glass, alloy, light, simple }, rand)
   seed = 4444
   aftWorks(scene, { box, tree, hedge, glass, alloy, light, simple }, rand)
+  seed = 356
+  zenithGardens(scene, rand)
   seed = drawn
   // Batch by stretch of the ship too, so that a view of one does not draw all.
   const batches = [...groups].flatMap(([mat, items]) => {
@@ -651,8 +654,8 @@ export function build(scene: T.Scene) {
   water.onBeforeRender = (...args) => {
     const camera = args[2]
     if (reflected(camera)) return
-    const { x, z } = camera.position
-    const away = Math.max(Math.abs(x) - 122, -916 - z, z - 305)
+    const { x, y, z } = camera.position
+    const away = Math.max(Math.abs(x) - 122, y - 500, -916 - z, z - 305)
     if (away > 500 && ++skipped < 30) return
     skipped = 0
     reflect.apply(water, args)

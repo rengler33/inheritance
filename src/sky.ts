@@ -1,3 +1,4 @@
+import { turn } from './zones'
 import * as T from 'three'
 import { daylight } from './clock'
 import type { build } from './world'
@@ -38,6 +39,8 @@ export const air = {
   night: { value: 0 },
   mist: { value: 0 },
   drift: { value: 0 },
+  // Thinned while looking through a telescope.
+  haze: { value: 1 },
   skyTint: { value: new T.Color() },
   beam: { value: new T.Color() },
   solar: { value: new T.Vector3() },
@@ -47,7 +50,11 @@ export function illumination(world: ReturnType<typeof build>) {
   const { water, mirror, sun, fill, core, halo, fog, background } = world
   const color = new T.Color()
   const lastDirection = new T.Vector3()
-  return (minutes: number, seconds: number, pos: T.Vector3) => {
+  const here = new T.Vector3(),
+    aimed = new T.Vector3()
+  const forward = new T.Vector3(0, 0, 1)
+  // The angle is that of the part of the ship to be lit from above.
+  return (minutes: number, seconds: number, pos: T.Vector3, angle: number) => {
     const { day, night, warmth, elevation, east, mist } = daylight(minutes)
     air.night.value = night
     air.mist.value = mist
@@ -55,6 +62,8 @@ export function illumination(world: ReturnType<typeof build>) {
     const dir = air.solar.value
       .set(104 * east, 25 + 89 * elevation, -87)
       .normalize()
+      .applyAxisAngle(forward, angle)
+    fill.position.set(0, 1, 0).applyAxisAngle(forward, angle)
     sun.color.setHex(0xffefd2).lerp(color.setHex(0xff994c), warmth)
     sun.intensity = day * (2.7 + 1.5 * elevation)
     fill.color.setHex(0x89b4ff).lerp(color.setHex(0xe2f4ff), day)
@@ -64,6 +73,8 @@ export function illumination(world: ReturnType<typeof build>) {
       .setHex(0x577ea1)
       .lerp(color.setHex(0xfffae2), day)
       .lerp(color.setHex(0xffad58), warmth * 0.87)
+      // The telescope that thins the haze has a filter for the spine.
+      .multiplyScalar(air.haze.value)
     halo.material.uniforms.radiance.value
       .copy(core.color)
       .convertLinearToSRGB()
@@ -84,13 +95,15 @@ export function illumination(world: ReturnType<typeof build>) {
     still.sunDirection.value.copy(dir)
     still.sunColor.value.copy(u.sunColor.value)
     still.waterColor.value.setHex(0x0f4a55).multiplyScalar(0.1 + 0.9 * day)
+    const at = turn(here.copy(pos), -angle)
     if (
       lastDirection.distanceToSquared(dir) > 0.000001 ||
       Math.abs(sun.target.position.z - pos.z) > 36 ||
-      Math.abs(sun.target.position.x - pos.x) > 36
+      Math.abs(at.x - turn(aimed.copy(sun.target.position), -angle).x) > 36
     ) {
       lastDirection.copy(dir)
-      sun.target.position.set(pos.x, Math.min(pos.y, 35), pos.z)
+      at.y = Math.min(at.y, 35)
+      sun.target.position.copy(turn(at, angle))
       sun.position.copy(sun.target.position).addScaledVector(dir, 145)
       return true
     }

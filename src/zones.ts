@@ -6,12 +6,14 @@ import {
   nearest,
   overview,
   quayZone,
+  ship,
   valleyZone,
   type Destination,
 } from './ship.ts'
 import { aftZone } from './aft.ts'
 import { basinZone } from './basin.ts'
 import { hearthZone } from './hearth.ts'
+import { half, zenithZone } from './zenith.ts'
 import { expressZ, ringFloor } from './timetable.ts'
 
 // Metres in the world frame, both ends included.
@@ -20,6 +22,21 @@ export type Bounds = { x: [number, number]; z: [number, number] }
 // An Express terrace with one end left open, so that it can be walked off
 // into the zone. End 1 faces the bow and -1 the stern.
 export type Gate = { stop: number; end: 1 | -1; label: string }
+
+// An opening in the back rail of a Ring platform, as a span along the Ring.
+export type RingGate = { stop: number; from: number; to: number; label: string }
+
+// A telescope: where it stands, the height of its eyepiece above that deck and
+// where it points at first.
+export type Scope = {
+  name: string
+  x: number
+  y: number
+  z: number
+  eye: number
+  yaw: number
+  pitch: number
+}
 
 // A place to stand beside a lift, with the view on stepping out there.
 export type Landing = {
@@ -57,6 +74,8 @@ export type Zone = {
   destinations: Destination[]
   gates?: Gate[]
   lifts?: Lift[]
+  ringGates?: RingGate[]
+  scopes?: Scope[]
   // Distant scenery to remove. The ground there sinks out of sight and the
   // zone draws its own. Allow for terrain blending over 140 m around it.
   clearing?: Bounds
@@ -72,6 +91,8 @@ export function chart(zones: Zone[], fallback: Destination[] = []) {
   const destinations = [...zones.flatMap((z) => z.destinations), ...fallback]
   const gates = zones.flatMap((z) => z.gates ?? [])
   const lifts = zones.flatMap((z) => z.lifts ?? [])
+  const ringGates = zones.flatMap((z) => z.ringGates ?? [])
+  const scopes = zones.flatMap((z) => z.scopes ?? [])
   const clearings = zones.flatMap((z) => z.clearing ?? [])
 
   function surface(x: number, z: number) {
@@ -125,18 +146,24 @@ export function chart(zones: Zone[], fallback: Destination[] = []) {
       if (Math.abs(feet - lift.high.y) < 1.5) return { index, lift, up: false }
     }
   }
+  function scopeAt(x: number, feet: number, z: number) {
+    return scopes.find(
+      (s) => Math.hypot(x - s.x, z - s.z) < 2.5 && Math.abs(feet - s.y) < 1,
+    )
+  }
   // Metres to the nearest cleared ground, negative inside it.
   function clearance(x: number, z: number) {
     let least = Infinity
     for (const { x: a, z: b } of clearings)
-      least = Math.min(
-        least,
-        Math.max(a[0] - x, x - a[1], b[0] - z, z - b[1]),
-      )
+      least = Math.min(least, Math.max(a[0] - x, x - a[1], b[0] - z, z - b[1]))
     return least
   }
   return {
     zones,
+    zoneAt,
+    ringGates,
+    scopes,
+    scopeAt,
     destinations,
     gates,
     lifts,
@@ -160,7 +187,12 @@ export const terrace = { x: -8.55, half: 4.65, reach: 44 }
 export const gateZ = ({ stop, end }: Pick<Gate, 'stop' | 'end'>) =>
   expressZ(stop) - end * terrace.reach
 
-// Add new zones here. The jump menu lists destinations in the same order.
+// The quay and everything in line with it. Add new zones here. The jump menu
+// lists destinations in the same order.
+const quarter = chart(
+  [quayZone, valleyZone, aftZone, hearthZone, basinZone, forwardZone],
+  [overview],
+)
 export const {
   zones,
   destinations,
@@ -176,5 +208,66 @@ export const {
   gateAt,
   entering,
   liftAt,
-  clearance,
-} = chart([quayZone, valleyZone, aftZone, hearthZone, basinZone, forwardZone], [overview])
+} = quarter
+
+// Zones elsewhere around the hull. Each is laid out as though the ship were
+// turned by its angle to bring it to the bottom, so up is always +Y and the
+// same walking code serves everywhere.
+export type Quarter = { angle: number; chart: ReturnType<typeof chart> }
+const below: Quarter = { angle: 0, chart: quarter }
+export const around: Quarter[] = [{ angle: half, chart: chart([zenithZone]) }]
+export const chartAt = (angle: number) =>
+  [below, ...around].find((q) => q.angle === angle)!.chart
+
+type Point = { x: number; y: number; z: number }
+// Turn a point about the axis of the ship, in place.
+export function turn<P extends Point>(p: P, angle: number) {
+  if (!angle) return p
+  const x = p.x,
+    y = p.y - ship.radius
+  p.x = x * Math.cos(angle) - y * Math.sin(angle)
+  p.y = x * Math.sin(angle) + y * Math.cos(angle) + ship.radius
+  return p
+}
+// The angle of the ship at which the light should fall straight down for
+// someone here. It is exact for 500 metres around the quay and each Ring
+// platform, swings over between them, and settles on the quay near the spine.
+export function overhead(x: number, y: number) {
+  const degree = Math.PI / 180
+  const a = Math.atan2(x, ship.radius - y) / degree
+  const nearest = Math.round(a / 90) * 90
+  const off = a - nearest
+  const swing = Math.sign(off) * Math.max(0, Math.abs(off) - 20) * (45 / 25)
+  const out = (Math.hypot(x, y - ship.radius) - 600) / 500
+  const depth = Math.min(1, Math.max(0, out))
+  // Whole degrees, as every change redraws the shadows.
+  return Math.round((nearest + swing) * depth) * degree
+}
+// The quarter a point belongs to, with the point as that quarter sees it.
+export function standing({ x, y, z }: Point) {
+  for (const quarter of around) {
+    const at = turn({ x, y, z }, -quarter.angle)
+    if (at.y < 200 && quarter.chart.zoneAt(at.x, at.z)) return { quarter, at }
+  }
+  return { quarter: below, at: { x, y, z } }
+}
+// Every place in the jump menu, with the angle of its quarter. The flight
+// overview stays last.
+export const places = [
+  ...destinations.slice(0, -1).map((place) => ({ place, angle: 0 })),
+  ...around.flatMap(({ angle, chart }) =>
+    chart.destinations.map((place) => ({ place, angle })),
+  ),
+  { place: overview, angle: 0 },
+]
+export const ringGateAt = (stop: number) =>
+  around.flatMap(({ chart }) => chart.ringGates).find((g) => g.stop === stop)
+// Metres to cleared ground from a point on the hull, by angle and length.
+export const clearance = (angle: number, z: number) =>
+  Math.min(
+    ...[below, ...around].map((quarter) => {
+      const a = angle - quarter.angle
+      const near = Math.atan2(Math.sin(a), Math.cos(a))
+      return quarter.chart.clearance(near * ship.radius, z)
+    }),
+  )

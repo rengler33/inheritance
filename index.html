@@ -156,6 +156,23 @@
       line-height: 1.1;
       border-radius: 6px;
     }
+    #scope {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at center,
+        transparent 0 42vmin,
+        #14100a 43vmin,
+        #000 48vmin
+      );
+    }
+    body:has(#scope:not([hidden])) #hud {
+      background: none;
+    }
+    #scope[hidden] {
+      display: none;
+    }
     #meter {
       position: fixed;
       top: 8px;
@@ -354,6 +371,7 @@
         ><span><kbd>J</kbd> Travel</span><span><kbd>H</kbd> Hide</span>
       </nav>
     </footer>
+    <div id="scope" hidden></div>
     <div id="rail-status" hidden><b></b><span></span></div>
     <div id="dot" hidden></div>
   </div>

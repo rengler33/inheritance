@@ -3,7 +3,7 @@ import { commandDeck } from './command'
 import { underworks } from './underworks'
 import { setupClock } from './clock'
 import { body, gait, hop, settle, stride, type Wish } from './body'
-import { illumination } from './sky'
+import { air, illumination } from './sky'
 import {
   railFrame,
   railway,
@@ -20,6 +20,7 @@ import {
   liftSeconds,
   ringFloor,
   junction,
+  expressZ,
 } from './timetable'
 import * as T from 'three'
 import { detail } from './detail'
@@ -40,20 +41,22 @@ import {
   type Destination,
 } from './ship'
 import {
-  areaAt,
-  decks,
+  chartAt,
   destinations,
   entering,
   floor,
   gateAt,
   gates,
   gateZ,
-  landing,
   liftAt,
   lifts,
-  soffit,
+  overhead,
+  ringGateAt,
+  standing,
   terrace,
+  turn,
   type Landing,
+  type Scope,
 } from './zones'
 const canvas = document.querySelector('canvas')!
 // Resolve centimetre-scale gaps between pavement and supports even from the spine.
@@ -67,7 +70,8 @@ renderer.shadowMap.autoUpdate = false
 renderer.shadowMap.needsUpdate = true
 renderer.shadowMap.type = T.PCFShadowMap
 renderer.toneMapping = T.ACESFilmicToneMapping
-renderer.toneMappingExposure = 1.05
+const exposure = 1.05
+renderer.toneMappingExposure = exposure
 const camera = new T.PerspectiveCamera(68, 1, 0.12, 14000)
 let renderedTime = -1
 function resize() {
@@ -89,6 +93,7 @@ const scene = new T.Scene()
 
 let observing = false
 const onDeck = () => command.contains(pos.x, pos.y, pos.z, flying)
+const ringZ = expressZ(junction)
 const forward = { line: 1, stop: lines[1].stops.length - 1 }
 const world = build(scene)
 const deck = commandDeck(scene)
@@ -161,28 +166,33 @@ function updatePlace() {
   if (el('dimmer').hidden === showControls)
     el('dimmer').hidden = el('transfer').hidden = !showControls
   if (railInfo()) return
-  const area = areaAt(pos.x, pos.y, pos.z, flying)
+  const { quarter, at } = standing(pos)
+  const area =
+    quarter.chart.areaAt(at.x, at.y, at.z, flying) ??
+    destinations.find((d) => d.contains(pos.x, pos.y, pos.z, flying))
   if (!area) return
   if (el('place').textContent !== area.name) el('place').textContent = area.name
   const district = flying ? 'Free camera' : area.district
   if (el('district').textContent !== district)
     el('district').textContent = district
 }
-function jump(dest: Destination) {
+function jump(dest: Destination, angle = 0) {
+  lower()
   observing = false
   ride = null
   platform = null
   aboard = null
   exitRequested = false
-  const ground = floor(dest.x, dest.z, dest.near)
+  const ground = chartAt(angle).floor(dest.x, dest.z, dest.near)
   if (dest.altitude === undefined && ground === null)
     throw new Error('No path at ' + dest.name)
-  pos.set(dest.x, dest.altitude ?? ground! + 1.7, dest.z)
+  turn(pos.set(dest.x, dest.altitude ?? ground! + 1.7, dest.z), angle)
   yaw = dest.yaw
   pitch = dest.pitch
   mode(dest.altitude !== undefined)
 }
 function arrive(at: Platform) {
+  lower()
   ride = null
   platform = at
   aboard = null
@@ -210,6 +220,33 @@ function atLift() {
 function liftName(at: Platform | null) {
   if (!at) return 'Aster Quay'
   return lines[at.line].stops[at.stop] + (at.lower ? ' Terrace' : '')
+}
+// Looking through a telescope holds the player still until they step back.
+let scoping: { scope: Scope; angle: number; from: T.Vector3 } | null = null
+const wide = camera.fov
+function raise() {
+  if (ride || flying || platform || aboard !== null) return
+  const { quarter, at } = standing(pos)
+  const scope = quarter.chart.scopeAt(at.x, at.y - gait.eye, at.z)
+  if (!scope) return
+  scoping = { scope, angle: quarter.angle, from: pos.clone() }
+  yaw = scope.yaw
+  pitch = scope.pitch
+  camera.fov = 13
+  camera.updateProjectionMatrix()
+  air.haze.value = 0.25
+  el('scope').hidden = false
+}
+function lower() {
+  if (!scoping) return
+  pos.copy(scoping.from)
+  stood.copy(pos)
+  pitch = 0.5
+  scoping = null
+  camera.fov = wide
+  camera.updateProjectionMatrix()
+  air.haze.value = 1
+  el('scope').hidden = true
 }
 // The zone lift within reach, if the player is on foot beside one.
 function besideLift() {
@@ -306,7 +343,10 @@ function railInfo() {
   }
   if (ride) {
     const up = ride.end > ride.start
-    set(el('place'), ride.exit?.name ?? (ride.through ? 'Aster Quay' : liftName(ride.target)))
+    set(
+      el('place'),
+      ride.exit?.name ?? (ride.through ? 'Aster Quay' : liftName(ride.target)),
+    )
     set(el('district'), up ? 'Ascending' : 'Descending')
     show(
       (up ? '↑  ' : '↓  ') +
@@ -324,9 +364,7 @@ function railInfo() {
     set(el('place'), liftName(platform))
     set(el('district'), 'Observation deck')
     show(
-      exit
-        ? exit.label + ' · Walk beyond platform end'
-        : 'Express elevator',
+      exit ? exit.label + ' · Walk beyond platform end' : 'Express elevator',
       'E  Ascend to ' + lines[1].stops[platform.stop],
     )
     return true
@@ -380,14 +418,22 @@ function railInfo() {
     info.hidden = true
     return false
   }
+  if (scoping) {
+    show(scoping.scope.name, 'Look around · E  Step back')
+    return false
+  }
+  const { quarter, at } = standing(pos)
+  if (!flying && quarter.chart.scopeAt(at.x, at.y - gait.eye, at.z)) {
+    show('Telescope', 'E  Look through')
+    return false
+  }
   const beside = besideLift()
   if (atLift()) show('Aster Junction', 'T  Take lift to platform')
   else if (beside) {
     const { lift, up } = beside
     const to = up ? lift.high : lift.low
     show('Lift', 'E  ' + (up ? 'Ascend' : 'Descend') + ' to ' + to.name)
-  }
-  else info.hidden = true
+  } else info.hidden = true
   return false
 }
 function board() {
@@ -429,6 +475,13 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') e.preventDefault()
   if (e.repeat) return
   keys.add(e.code)
+  if (scoping) {
+    if (/^(Key[EFWASD]|Space)$/.test(e.code)) {
+      lower()
+      keys.delete(e.code)
+    }
+    return
+  }
   if (e.code === 'Space') leap = true
   if (e.code === 'KeyH') el('hud').hidden = !el('hud').hidden
   if (e.code === 'KeyP') gauge.toggle()
@@ -449,7 +502,10 @@ window.addEventListener('keydown', (e) => {
     return
   }
   if (e.code === 'KeyT') board()
-  if (e.code === 'KeyE') rideZoneLift()
+  if (e.code === 'KeyE') {
+    rideZoneLift()
+    raise()
+  }
   if (platform && (platform.line === 1 || platform.stop === 0)) {
     if (e.code === 'KeyE') rideExpress(platform)
     else if (e.code === 'KeyG') {
@@ -479,7 +535,14 @@ window.addEventListener('keydown', (e) => {
     if (!flying) mode(true)
     else {
       // Forward of the courts, only the gallery under the bow is a plain floor.
-      const y = landing(pos.x, pos.z, pos.y)
+      const { quarter, at } = standing(pos)
+      const y = quarter.chart.landing(at.x, at.z, at.y)
+      if (quarter.angle && y !== null) {
+        at.y = y + gait.eye
+        pos.copy(turn(at, quarter.angle))
+        mode(false)
+        return
+      }
       if (pos.z <= bow && (y === null || (y > 30 && pos.z <= rim.rear))) {
         landAtBow(pos)
         mode(false)
@@ -524,6 +587,18 @@ document.onpointerlockchange = () => {
   drag = false
 }
 function look(dx: number, dy: number) {
+  if (scoping) {
+    // Small movements, held to the part of the sky the mount can reach.
+    const { scope } = scoping
+    const swing = 0.12 / Math.cos(scope.pitch)
+    yaw = T.MathUtils.clamp(yaw - dx, scope.yaw - swing, scope.yaw + swing)
+    pitch = T.MathUtils.clamp(
+      pitch - dy * 0.2,
+      scope.pitch - 0.1,
+      Math.min(1.55, scope.pitch + 0.1),
+    )
+    return
+  }
   yaw -= dx
   pitch = T.MathUtils.clamp(pitch - dy, -1.55, 1.55)
 }
@@ -536,19 +611,21 @@ const velocity = new T.Vector3()
 // The walker. On a platform or the curved promenade its position is kept in
 // that deck's own frame and only its height above the deck is simulated.
 const me = body()
-type Frame = 'world' | 'rim' | 'platform'
+type Frame = 'world' | 'rim' | 'platform' | 'turned'
 let frame: Frame = 'world'
+type Point = { x: number; y: number; z: number }
 // Where walking and flight last left the camera. Anything else that moves
 // it, such as the jump menu or a lift, brings the walker to rest.
 const stood = new T.Vector3(NaN, NaN, NaN),
   flew = new T.Vector3(NaN, NaN, NaN)
 const flown = new T.Vector3()
 let leap = false
-function enter(kind: Frame) {
+function enter(kind: Frame, at: Point = pos) {
   const moved = !pos.equals(stood)
   if (!moved && frame === kind) return
   const { vx, vz } = me
-  if (kind === 'world') settle(me, pos.x, pos.y - gait.eye, pos.z)
+  if (kind === 'world' || kind === 'turned')
+    settle(me, at.x, at.y - gait.eye, at.z)
   else settle(me, 0, 0, 0)
   // Stepping between the terrace and the promenade keeps its pace.
   if (!moved && kind !== 'platform' && frame !== 'platform') {
@@ -559,14 +636,17 @@ function enter(kind: Frame) {
 }
 // Cross between a platform and the court beside it without breaking stride.
 // Their frames are a quarter turn apart, so the caller turns the velocity.
-function carry(kind: Frame, vx: number, vz: number) {
-  if (kind === 'world') settle(me, pos.x, pos.y - gait.eye, pos.z)
+function carry(kind: Frame, vx: number, vz: number, at: Point = pos) {
+  if (kind === 'world' || kind === 'turned')
+    settle(me, at.x, at.y - gait.eye, at.z)
   else settle(me, 0, 0, 0)
   me.vx = vx
   me.vz = vz
   frame = kind
   stood.copy(pos)
 }
+// Where a Ring platform ends and the deck beyond its gate begins.
+const brink = 12.7
 function move(dt: number) {
   look(
     axis('ArrowRight', 'ArrowLeft') * dt * 1.6,
@@ -574,6 +654,12 @@ function move(dt: number) {
   )
   const jumped = leap
   leap = false
+  if (scoping) {
+    const { scope, angle } = scoping
+    turn(pos.set(scope.x, scope.y + scope.eye, scope.z), angle)
+    camera.rotation.set(pitch, yaw, angle, 'ZYX')
+    return
+  }
   if (ride) {
     const t = (time - ride.began) / ride.seconds
     if (t >= 1) {
@@ -641,7 +727,22 @@ function move(dt: number) {
       gate(-1) ? -terrace.reach : -39,
       gate(1) ? terrace.reach : 39,
     )
-    const across = T.MathUtils.clamp(local.z, 2.7, 11)
+    // A Ring platform may have a gate in its back rail, onto the zone beside
+    // it. Both share an orientation, so the walker's velocity carries over.
+    const way = platform.line === 0 ? ringGateAt(platform.stop) : undefined
+    const inWay = way && local.x > way.from + 0.5 && local.x < way.to - 0.5
+    if (inWay && local.z >= brink) {
+      const angle = (platform.stop * Math.PI) / 2
+      pos.copy(local).applyMatrix4(deck)
+      platform = null
+      mode(false)
+      carry('turned', me.vx, me.vz, turn(pos.clone(), -angle))
+      return
+    }
+    // Between the gateposts there is no stepping sideways.
+    if (way && local.z > 11)
+      local.x = T.MathUtils.clamp(local.x, way.from + 0.6, way.to - 0.6)
+    const across = T.MathUtils.clamp(local.z, 2.7, inWay ? brink : 11)
     if (along !== local.x) me.vx = 0
     if (across !== local.z) me.vz = 0
     local.x = along
@@ -659,7 +760,8 @@ function move(dt: number) {
   // The gallery under the bow shares the promenade's span of the ship.
   const promenade =
     inRim(pos.z) && Math.hypot(pos.x, pos.y - ship.radius) < ship.radius - 30
-  const roll = flying || promenade ? angle : 0
+  const { quarter, at } = standing(pos)
+  const roll = flying || promenade ? angle : quarter.angle
   camera.rotation.set(pitch, yaw, roll, 'ZYX')
   if (flying) {
     // Taking off keeps the walker's momentum. Flight then eases toward the
@@ -700,6 +802,37 @@ function move(dt: number) {
     stood.copy(pos)
     return
   }
+  if (quarter.angle) {
+    // Laid out as though this were the bottom of the ship. See standing().
+    enter('turned', at)
+    const wish = heading()
+    const z = me.z + me.vz * dt - ringZ
+    const stop = Math.round(quarter.angle / (Math.PI / 2))
+    const way = ringGateAt(stop)
+    const feet = me.y - ringFloor
+    if (
+      way &&
+      z < brink &&
+      me.vz < 0 &&
+      me.x > way.from &&
+      me.x < way.to &&
+      feet > -0.5 &&
+      feet < 2
+    ) {
+      const { x, vx, vz } = me,
+        view = [yaw, pitch]
+      arrive({ line: 0, stop })
+      local.set(x, 1 + gait.eye, brink - 0.05)
+      ;[yaw, pitch] = view
+      pos.copy(local).applyMatrix4(railFrame(0, stop))
+      carry('platform', vx, vz)
+      return
+    }
+    stride(me, wish, dt, quarter.chart.decks, quarter.chart.soffit)
+    turn(pos.set(me.x, me.y + gait.eye, me.z), quarter.angle)
+    stood.copy(pos)
+    return
+  }
   enter('world')
   const entry = entering(pos.x, pos.y, pos.z, pos.z + me.vz * dt)
   if (entry) {
@@ -713,7 +846,7 @@ function move(dt: number) {
     carry('platform', -vz, vx)
     return
   }
-  stride(me, heading(), dt, decks, soffit)
+  stride(me, heading(), dt, quarter.chart.decks, quarter.chart.soffit)
   pos.set(me.x, me.y + gait.eye, me.z)
   stood.copy(pos)
 }
@@ -740,7 +873,13 @@ renderer.setAnimationLoop((now) => {
     clock.running,
     Math.hypot(pos.x, pos.y - bridge.height, pos.z - bridge.z),
   )
-  if (illuminate(minutes, time, pos)) renderer.shadowMap.needsUpdate = true
+  // At the eyepiece the light falls on the quay, and more of it is gathered
+  // after dark.
+  const angle = scoping ? 0 : overhead(pos.x, pos.y)
+  renderer.toneMappingExposure =
+    exposure * (scoping ? 1 + 1.6 * air.night.value : 1)
+  if (illuminate(minutes, time, pos, angle))
+    renderer.shadowMap.needsUpdate = true
   stars(time, pos.z)
   service(time)
   // The pool's reflection pass is only worth its cost from the capital.
