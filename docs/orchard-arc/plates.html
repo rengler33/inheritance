@@ -1,0 +1,160 @@
+<!doctype html><meta charset="utf-8"><title>Orchard Arc · concept plates</title>
+<style>body{margin:0;background:#162a34}canvas{width:100%;display:block}</style>
+<canvas width="2560" height="1440"></canvas>
+<script>
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d')
+c.scale(2,2)
+let seed=817
+const R=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+const pick=a=>a[Math.floor(R()*a.length)]
+const pi=Math.PI,tau=pi*2
+function grad(x,y,u,v,...stops){
+ const g=c.createLinearGradient(x,y,u,v);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g
+}
+function box(x,y,w,h,f){c.fillStyle=f;c.fillRect(x,y,w,h)}
+function oval(x,y,a,b,f,t=0){c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,t,0,tau);c.fill()}
+function glow(x,y,r,f){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,f);g.addColorStop(1,'transparent');box(x-r,y-r,r*2,r*2,g)}
+function line(x,y,u,v,w,col){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+function poly(col,...pts){c.fillStyle=col;c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fill()}
+function ring(x,y,a,b,w,col){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.ellipse(x,y,a,b,0,0,tau);c.stroke()}
+function wheel(n){
+ box(0,0,1280,720,n?grad(0,0,0,520,'#101e33','#48677a','#f59459'):grad(0,0,0,520,'#497fa1','#badadc','#fbe7b5'))
+ const cx=640,cy=102
+ for(let r=790;r>80;r-=8){
+  for(let t=-.67;t<3.82;t+=.035){
+   const x=cx+r*Math.cos(t),y=cy+r*.72*Math.sin(t)
+   c.save();c.translate(x,y);c.rotate(t)
+   box(0,-1,10,r*.038,n?pick(['#182e39','#263844','#253744']):pick(['#a6ab74','#5f8675','#c4ae77','#486e62','#96a277','#c0c49b']))
+   if(R()<.22){
+    let h=R()*r*.048
+    box(-h,0,h+3,6,n?'#132737':'#e1d7bb')
+    box(-h,0,h,2,n?'#edb766':'#63747a')
+   }
+   c.restore()
+  }
+ }
+ for(let r of [144,288,480,708,718]){
+  ring(cx,cy,r,r*.72,r/85,n?'#152639':'#475f67')
+  ring(cx,cy,r,r*.72+3,1,n?'#f2b76a':'#eddbb9')
+  for(let a=-.2;a<3.4;a+=.12)line(cx+(r-34)*Math.cos(a),cy+(r-34)*.72*Math.sin(a),cx+r*Math.cos(a),cy+r*.72*Math.sin(a),3,n?'#283646':'#687e76')
+ }
+ for(let i=0;i<26;i++){
+  let a=i*.21
+  line(cx,cy,cx+Math.cos(a)*900,cy+Math.sin(a)*650,1,'#c3d4cd70')
+ }
+ let g=c.createRadialGradient(cx,cy,30,cx,cy,700)
+ g.addColorStop(0,n?'#435875':'#b9d7dc');g.addColorStop(.34,n?'#38486891':'#c9e1e1cb');g.addColorStop(1,'transparent')
+ box(0,0,1280,720,g)
+ glow(cx,cy,250,n?'#afe2ff':'#fff8c9')
+ oval(cx,cy,17,17,'#fffce2')
+}
+function tree(x,y,z,n=false){
+ c.save();c.translate(x,y);c.scale(z,z)
+ line(0,0,2,-98,17,'#422e27')
+ for(let i=0;i<8;i++){
+  let u=R()*176-88,v=-100-R()*76
+  line(0,-48,u,v,7,'#492f26')
+  for(let j=0;j<150;j++){
+   let a=R()*tau,r=R()**.5*51,b=u+Math.cos(a)*r,d=v+Math.sin(a)*r*.78
+   oval(b,d,9,4,n?pick(['#102b31','#1d3934','#355043','#53704b']):pick(['#274e42','#55763d','#789345','#94ac52','#c6c567']),a)
+   if(R()<.045){
+    oval(b,d,5,6,pick(['#a33020','#d54b25','#ef882e']))
+    oval(b-1,d-3,2,1,'#ffcb6e')
+   }
+  }
+ }
+ c.restore()
+}
+function deck(){
+ wheel(false)
+ // Two landmarks exaggerated for this wide-angle study.
+ c.save();c.translate(1137,123);c.rotate(-1.48)
+ box(-117,-27,234,54,'#e6cf9f')
+ box(-117,-21,234,42,'#5799a0')
+ for(let x of [-68,54])box(x,-37,8,74,'#f8e5b5')
+ for(let i=-11;i<=11;i++)for(let v of [-1,1]){
+   box(i*10,v*34,8,v*15,'#bbab8f')
+   oval(i*10,v*29,3,4,'#566e52')
+ }
+ c.restore()
+ ring(128,135,15,36,4,'#f9d384')
+ line(123,97,91,59,3,'#e3d5ab')
+ line(124,171,108,209,3,'#e3d5ab')
+ for(let a of [548,555])ring(640,102,a,a*.72,3,'#314d56')
+ for(let a=0;a<pi;a+=.068)line(640+522*Math.cos(a),102+376*Math.sin(a),640+554*Math.cos(a),102+399*Math.sin(a),3,'#41565a')
+ for(let i=0;i<155;i++)tree(R()*1280,460+R()*105,.13+R()*.42)
+ poly('#ae643b',0,493,1280,493,1280,720,0,720)
+ for(let i=-36;i<36;i++){
+  poly(pick(['#be8858','#a86e44','#cd935f','#b87b4d']),640+i*12,494,651+i*12,494,670+i*31,720,640+i*31,720)
+ }
+ for(let s of [-1,1]){
+  for(let i=0;i<11;i++){
+   let x=640+s*(156+i*50)
+   line(x,450,x,496,6,'#363e39')
+  }
+  for(let y of [449,477])line(640+s*156,y,640+s*680,y,6,'#3b4943')
+  for(let j=10;j>=0;j--){
+   let t=j/10,x=640+s*(166+391*t),y=498+210*t*t
+   line(x,y,x,y-58-t*126,8+12*t,'#542f24')
+   line(x,y-54-t*126,x,y-38-t*126,8+12*t,'#e99858')
+  }
+  for(let f of [0,.45,1]){
+   for(let i=0;i<40;i++){
+    function p(t){return [640+s*(166+391*t),498+210*t*t-f*(58+t*126)]}
+    line(...p(i/40),...p((i+1)/40),f===1?14:5,f===1?'#953d25':'#49342b')
+   }
+  }
+ }
+}
+function press(){
+ wheel(true)
+ box(0,386,1280,334,grad(0,386,0,720,'#824636','#241f2b'))
+ for(let i=0;i<1600;i++){
+  let x=R()*1280,y=386+R()*334
+  box(x,y,10+(y-386)*.13,1+R()*4,pick(['#efaa593d','#130e265a']))
+ }
+ for(let s of [-1,1])for(let i=0;i<10;i++)tree(640+s*(190+i*60),424+i*26,.46+i*.21,true)
+ for(let i=-10;i<10;i++)poly(i%2?'#b94128':'#f6b253',640+i*72,0,712+i*72,0,680+i*40,169,640+i*40,169)
+ box(220,164,840,17,'#43252a')
+ for(let s of [-1,1]){
+  box(640+s*395-14,165,28,420,'#452b29')
+  line(640+s*395,246,640+s*285,168,14,'#4a2921')
+  for(let i=0;i<10;i++){
+   let x=640+s*(196+i*53),y=174+65*Math.sin(i*.34)
+   line(x,y,x+s*53,174+65*Math.sin((i+1)*.34),3,'#291e1c')
+   glow(x,y,75,'#ff981eaa');oval(x,y,6,9,'#fff4bc')
+  }
+ }
+ glow(640,423,430,'#ffb0439e')
+ oval(651,576,302,42,'#30182598')
+ for(let x of [491,767]){
+  box(x,208,30,355,'#482521');box(x,210,7,352,'#bb6932')
+ }
+ box(450,203,390,40,'#502925');box(450,203,390,8,'#c8753f')
+ box(620,119,40,269,'#392529')
+ for(let i=0;i<21;i++)line(620,128+i*12,661,119+i*12,6,'#bd8051')
+ ring(640,139,145,31,11,'#472528')
+ line(496,139,784,139,8,'#633126')
+ box(533,349,218,30,'#462423')
+ for(let i=0;i<22;i++)box(529+i*10,385,9,131,pick(['#c9682e','#f09243','#ab4925']))
+ for(let y of [400,487,521])box(519,y,244,15,'#39282a')
+ box(459,533,360,23,'#482521')
+ line(730,528,730,562,6,'#ffbd43')
+ poly('#da7636',690,557,770,557,756,597,705,597)
+ line(690,557,770,557,4,'#fff1a3')
+ for(let [x,y] of [[110,561],[940,511],[1050,586],[295,588]]){
+  box(x,y,166,86,'#392223')
+  for(let i=0;i<80;i++)oval(x+10+R()*145,y-R()*21,11,12,pick(['#af3020','#f56827','#ffa639']))
+  for(let i=0;i<3;i++)box(x,y+i*30,166,23,'#995029')
+  for(let u of [x+7,x+143])box(u,y,15,86,'#c77a42')
+ }
+}
+function draw(n){
+ if(n)press();else deck()
+ for(let i=0;i<80000;i++)box(R()*1280,R()*720,1,1,i%2?'#fff2c616':'#050a1916')
+ box(0,654,1280,66,'#10272c')
+ c.fillStyle='#ffe8bf';c.font='bold 19px Helvetica';c.fillText(n?'02    FIRST PRESS     /     HARVEST EVENING':'01    BALANCE WALK     /     ARRIVAL PANORAMA',37,694)
+ c.textAlign='right';c.font='16px Helvetica';c.fillText('ORCHARD ARC      •      CONCEPT',1240,694)
+}
+draw(location.hash==='#press')
+</script>

@@ -14,6 +14,8 @@ import { aftZone } from './aft.ts'
 import { basinZone } from './basin.ts'
 import { hearthZone } from './hearth.ts'
 import { half, zenithZone } from './zenith.ts'
+import { orchardZone, quarterTurn } from './orchard.ts'
+import type { Machine } from './machine.ts'
 import { expressZ, ringFloor } from './timetable.ts'
 
 // Metres in the world frame, both ends included.
@@ -26,6 +28,15 @@ export type Gate = { stop: number; end: 1 | -1; label: string }
 // An opening in the back rail of a Ring platform, as a span along the Ring.
 export type RingGate = { stop: number; from: number; to: number; label: string }
 
+// Something to set going with E from beside it.
+export type Job = {
+  name: string
+  verb: string
+  x: number
+  y: number
+  z: number
+  machine: Machine
+}
 // A telescope: where it stands, the height of its eyepiece above that deck and
 // where it points at first.
 export type Scope = {
@@ -76,6 +87,7 @@ export type Zone = {
   lifts?: Lift[]
   ringGates?: RingGate[]
   scopes?: Scope[]
+  jobs?: Job[]
   // Distant scenery to remove. The ground there sinks out of sight and the
   // zone draws its own. Allow for terrain blending over 140 m around it.
   clearing?: Bounds
@@ -93,6 +105,7 @@ export function chart(zones: Zone[], fallback: Destination[] = []) {
   const lifts = zones.flatMap((z) => z.lifts ?? [])
   const ringGates = zones.flatMap((z) => z.ringGates ?? [])
   const scopes = zones.flatMap((z) => z.scopes ?? [])
+  const jobs = zones.flatMap((z) => z.jobs ?? [])
   const clearings = zones.flatMap((z) => z.clearing ?? [])
 
   function surface(x: number, z: number) {
@@ -151,6 +164,11 @@ export function chart(zones: Zone[], fallback: Destination[] = []) {
       (s) => Math.hypot(x - s.x, z - s.z) < 2.5 && Math.abs(feet - s.y) < 1,
     )
   }
+  function jobAt(x: number, feet: number, z: number) {
+    return jobs.find(
+      (j) => Math.hypot(x - j.x, z - j.z) < 2 && Math.abs(feet - j.y) < 1,
+    )
+  }
   // Metres to the nearest cleared ground, negative inside it.
   function clearance(x: number, z: number) {
     let least = Infinity
@@ -164,6 +182,7 @@ export function chart(zones: Zone[], fallback: Destination[] = []) {
     ringGates,
     scopes,
     scopeAt,
+    jobAt,
     destinations,
     gates,
     lifts,
@@ -215,7 +234,10 @@ export const {
 // same walking code serves everywhere.
 export type Quarter = { angle: number; chart: ReturnType<typeof chart> }
 const below: Quarter = { angle: 0, chart: quarter }
-export const around: Quarter[] = [{ angle: half, chart: chart([zenithZone]) }]
+export const around: Quarter[] = [
+  { angle: quarterTurn, chart: chart([orchardZone]) },
+  { angle: half, chart: chart([zenithZone]) },
+]
 export const chartAt = (angle: number) =>
   [below, ...around].find((q) => q.angle === angle)!.chart
 

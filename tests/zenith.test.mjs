@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import * as a from '../src/zenith.ts'
 import {
   areaAt,
-  around,
   chartAt,
   clearance,
   overhead,
@@ -97,13 +96,13 @@ test('every garden destination stands on a floor and is named', () => {
 
 test('the platform gate lines up with the first court', () => {
   const gate = ringGateAt(2)
-  assert.equal(ringGateAt(1), undefined)
+  assert.equal(ringGateAt(3), undefined)
   for (let x = gate.from + 0.6; x <= gate.to - 0.6; x += 0.2)
     assert.equal(garden.floor(x, a.middle + 5.3), ringFloor)
 })
 
 test('the telescope is in reach and points at the canal', () => {
-  const [scope] = around[0].chart.scopes
+  const [scope] = garden.scopes
   assert.equal(garden.floor(scope.x, scope.z), null)
   const { place } = places.find((p) => p.place.id === 'eye')
   assert.ok(garden.scopeAt(place.x, scope.y, place.z))
@@ -137,7 +136,7 @@ test('scenery is cleared under the garden and nowhere new', () => {
   const z = a.middle + 60
   assert.ok(clearance(a.half + 100 / ship.radius, z) < 0)
   assert.ok(clearance(-a.half + 100 / ship.radius, z) < 0)
-  assert.ok(clearance(Math.PI / 2, z) > 1000)
+  assert.ok(clearance(-Math.PI / 2, z) > 1000)
 })
 
 test('light falls straight down in every zone and at each Ring platform', () => {

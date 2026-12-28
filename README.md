@@ -105,6 +105,12 @@ A loop of courts beside the Ring platform on the far side of the ship, directly 
 
 The layout is in `src/zenith.ts`. `src/zenith-scene.ts` draws it, with the planting, telescope and shared materials in the other `src/zenith-*.ts` files. `src/spine.ts` adds the surface detail that shows on the spine only through the telescope. The concept is in `docs/zenith-gardens`.
 
+## Orchard Arc
+
+A neighbourhood on the side of the ship that shares one apple press. Take the Ring to Orchard Arc and go through the Scale Gate, or press J. The Balance Walk looks up the curve of the hull to Aster Quay one way and Zenith Gardens the other. After dark an outline marks Zenith from this distance; it is drawn by `src/beacon.ts` and fades on approach. Two ramps lead down to the orchards. Press E in front of the press to turn the screw.
+
+The layout is in `src/orchard.ts`. Both Ring zones share `src/courts.ts`, which turns a list of decks and ramps into floors with guarded edges. Machines worked with E are listed under `jobs` in a zone and timed in `src/machine.ts`. `src/orchard-scene.ts` is a plain blockout until it is modelled from `docs/orchard-arc`.
+
 ## Riding the trains
 
 Walk north from either bank toward Cedar Rise and press T at the lift beneath Aster Junction. Alternatively press J and select any station. The four-stop Ring circles the hull. The five-stop Express runs lengthwise on a suspended guideway about 100 m below the surface of the luminous spine. The station list in `src/timetable.ts` feeds the jump menu and the departure displays.

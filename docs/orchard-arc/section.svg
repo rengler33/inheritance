@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 545" font-family="Helvetica,Arial,sans-serif"><title>Orchard Arc · 02    SECTION A–A</title>
+<rect x="0" y="0" width="1200" height="545" fill="#f7f2e4" stroke="#f7f2e4"/>
+<text x="46" y="48" font-size="24" fill="#183940" text-anchor="start">ORCHARD ARC    /    02    SECTION A–A</text>
+<text x="1150" y="48" font-size="14" fill="#ab432c" text-anchor="end">RING 01     •     METRES     /     H ABOVE HULL</text>
+<path d="M46 67L1154 67" stroke="#183940" stroke-width="1"/>
+<path d="M90 408.0L1134 408.0" stroke="#c5c7b4" stroke-width="1"/>
+<text x="76" y="413.0" font-size="14" fill="#183940" text-anchor="end">H0</text>
+<path d="M90 335.25L1134 335.25" stroke="#c5c7b4" stroke-width="1"/>
+<text x="76" y="340.25" font-size="14" fill="#183940" text-anchor="end">H15</text>
+<path d="M90 247.95000000000002L1134 247.95000000000002" stroke="#c5c7b4" stroke-width="1"/>
+<text x="76" y="252.95000000000002" font-size="14" fill="#183940" text-anchor="end">H33</text>
+<path d="M90 189.75000000000003L1134 189.75000000000003" stroke="#c5c7b4" stroke-width="1"/>
+<text x="76" y="194.75000000000003" font-size="14" fill="#183940" text-anchor="end">H45</text>
+<path d="M110.5375 247.95000000000002L242.7 247.95000000000002" stroke="#183940" stroke-width="7"/>
+<path d="M136.97 247.95000000000002L136.97 408.0" stroke="#183940" stroke-width="3"/>
+<path d="M216.26749999999998 247.95000000000002L216.26749999999998 408.0" stroke="#183940" stroke-width="3"/>
+<path d="M242.7 247.95000000000002L427.0 189.75000000000003" stroke="#183940" stroke-width="7"/>
+<path d="M279.56 236.31000000000003L279.56 408.0" stroke="#183940" stroke-width="3"/>
+<path d="M390.14 201.39000000000001L390.14 408.0" stroke="#183940" stroke-width="3"/>
+<path d="M427.0 189.75000000000003L524.0 189.75000000000003" stroke="#183940" stroke-width="7"/>
+<path d="M446.4 189.75000000000003L446.4 408.0" stroke="#183940" stroke-width="3"/>
+<path d="M504.59999999999997 189.75000000000003L504.59999999999997 408.0" stroke="#183940" stroke-width="3"/>
+<path d="M931.4 335.25L1086.6 335.25" stroke="#183940" stroke-width="7"/>
+<path d="M962.4399999999999 335.25L962.4399999999999 408.0" stroke="#183940" stroke-width="3"/>
+<path d="M1055.56 335.25L1055.56 408.0" stroke="#183940" stroke-width="3"/>
+<path d="M524.0 189.75000000000003 L931.4 335.25" stroke="#ab432c" stroke-dasharray="9 5" stroke-width="5"/>
+<path d="M136.0 408L136.0 417" stroke="#183940" stroke-width="1"/>
+<text x="136.0" y="437" font-size="15" fill="#183940" text-anchor="middle">0</text>
+<path d="M242.7 408L242.7 417" stroke="#183940" stroke-width="1"/>
+<text x="242.7" y="437" font-size="15" fill="#183940" text-anchor="middle">22</text>
+<path d="M427.0 408L427.0 417" stroke="#183940" stroke-width="1"/>
+<text x="427.0" y="437" font-size="15" fill="#183940" text-anchor="middle">60</text>
+<path d="M524.0 408L524.0 417" stroke="#183940" stroke-width="1"/>
+<text x="524.0" y="437" font-size="15" fill="#183940" text-anchor="middle">80</text>
+<path d="M931.4 408L931.4 417" stroke="#183940" stroke-width="1"/>
+<text x="931.4" y="437" font-size="15" fill="#183940" text-anchor="middle">164</text>
+<path d="M1086.6 408L1086.6 417" stroke="#183940" stroke-width="1"/>
+<text x="1086.6" y="437" font-size="15" fill="#183940" text-anchor="middle">196</text>
+<text x="165.1" y="218.85000000000002" font-size="15" fill="#183940" text-anchor="middle">Gate</text>
+<text x="320.29999999999995" y="175.20000000000002" font-size="15" fill="#183940" text-anchor="middle">38 m  /  +12</text>
+<text x="475.5" y="160.65" font-size="15" fill="#183940" text-anchor="middle">20 m beam</text>
+<text x="751.9499999999999" y="223.70000000000002" font-size="15" fill="#183940" text-anchor="middle">84 m  /  −30</text>
+<text x="1008.9999999999999" y="267.35" font-size="15" fill="#183940" text-anchor="middle">32 m court</text>
+<rect x="999.3" y="315.85" width="29.1" height="19.4" fill="#ab432c" stroke="#183940"/>
+<path d="M950.8 306.15L1067.1999999999998 306.15" stroke="#ab432c" stroke-width="3"/>
+<path d="M136.0 408L1086.6 408" stroke="#466950" stroke-width="3"/>
+<text x="78" y="488" font-size="16" fill="#183940" text-anchor="start">S aft →    /    X +4     •     Solid section through press. Dashed incline projected from X +86. Supports schematic.</text></svg>

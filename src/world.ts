@@ -4,6 +4,7 @@ import { capitalDistrict, reflectingPool } from './capital'
 import { aftWorks } from './aft-scene'
 import { northBasin } from './basin-scene'
 import { zenithGardens } from './zenith-scene'
+import { orchardArc } from './orchard-scene'
 import { hearthFields } from './hearth-scene'
 import { valley } from './valley'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -575,6 +576,8 @@ export function build(scene: T.Scene) {
   aftWorks(scene, { box, tree, hedge, glass, alloy, light, simple }, rand)
   seed = 356
   zenithGardens(scene, rand)
+  seed = 1500
+  const orchard = orchardArc(scene, rand)
   seed = drawn
   // Batch by stretch of the ship too, so that a view of one does not draw all.
   const batches = [...groups].flatMap(([mat, items]) => {
@@ -666,6 +669,7 @@ export function build(scene: T.Scene) {
   gardens(scene, rand)
   atmosphere(scene)
   return {
+    orchard,
     water,
     mirror,
     sun,

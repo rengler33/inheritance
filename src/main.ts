@@ -2,6 +2,7 @@ import { forwardDome } from './dome'
 import { commandDeck } from './command'
 import { underworks } from './underworks'
 import { setupClock } from './clock'
+import { running, start } from './machine'
 import { body, gait, hop, settle, stride, type Wish } from './body'
 import { air, illumination } from './sky'
 import {
@@ -221,6 +222,16 @@ function liftName(at: Platform | null) {
   if (!at) return 'Aster Quay'
   return lines[at.line].stops[at.stop] + (at.lower ? ' Terrace' : '')
 }
+// The machine within reach, if the player is on foot beside one.
+function besideJob() {
+  if (ride || flying || platform || aboard !== null) return
+  const { quarter, at } = standing(pos)
+  return quarter.chart.jobAt(at.x, at.y - gait.eye, at.z)
+}
+function work() {
+  const job = besideJob()
+  if (job) start(job.machine, time)
+}
 // Looking through a telescope holds the player still until they step back.
 let scoping: { scope: Scope; angle: number; from: T.Vector3 } | null = null
 const wide = camera.fov
@@ -427,6 +438,12 @@ function railInfo() {
     show('Telescope', 'E  Look through')
     return false
   }
+  const job = besideJob()
+  if (job) {
+    const busy = running(job.machine, time)
+    show(job.name, busy ? 'Pressing' : 'E  ' + job.verb)
+    return false
+  }
   const beside = besideLift()
   if (atLift()) show('Aster Junction', 'T  Take lift to platform')
   else if (beside) {
@@ -505,6 +522,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyE') {
     rideZoneLift()
     raise()
+    work()
   }
   if (platform && (platform.line === 1 || platform.stop === 0)) {
     if (e.code === 'KeyE') rideExpress(platform)
@@ -882,6 +900,7 @@ renderer.setAnimationLoop((now) => {
     renderer.shadowMap.needsUpdate = true
   stars(time, pos.z)
   service(time)
+  world.orchard(time)
   // The pool's reflection pass is only worth its cost from the capital.
   world.mirror.visible = pos.distanceToSquared(mirrorAt) < 640000
   cull()

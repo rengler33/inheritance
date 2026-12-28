@@ -5,6 +5,7 @@ import { beds, courts, courtHeight, half, middle, rail, scope } from './zenith'
 import { nursery, type Kit, type Point } from './zenith-kit'
 import { observatory, plum, honey, brass } from './zenith-eye'
 import { plant } from './zenith-plant'
+import { beacon } from './beacon'
 
 function paving(rand: () => number, lamps: Point[]) {
   const canvas = document.createElement('canvas')
@@ -294,5 +295,6 @@ export function zenithGardens(scene: T.Scene, rand: () => number) {
   observatory(k)
   plant(k)
   k.finish()
+  beacon(garden, courts, honey)
   scene.add(garden)
 }
