@@ -109,7 +109,7 @@ The layout is in `src/zenith.ts`. `src/zenith-scene.ts` draws it, with the plant
 
 A neighbourhood on the side of the ship that shares one apple press. Take the Ring to Orchard Arc and go through the Scale Gate, or press J. The Balance Walk looks up the curve of the hull to Aster Quay one way and Zenith Gardens the other. After dark an outline marks Zenith from this distance; it is drawn by `src/beacon.ts` and fades on approach. Two ramps lead down to the orchards. Press E in front of the press to turn the screw.
 
-The layout is in `src/orchard.ts`. Both Ring zones share `src/courts.ts`, which turns a list of decks and ramps into floors with guarded edges. Machines worked with E are listed under `jobs` in a zone and timed in `src/machine.ts`. `src/orchard-scene.ts` is a plain blockout until it is modelled from `docs/orchard-arc`.
+The layout is in `src/orchard.ts`. Both Ring zones share `src/courts.ts`, which turns a list of decks and ramps into floors with guarded edges. Machines worked with E are listed under `jobs` in a zone and timed in `src/machine.ts`. `src/orchard-scene.ts` draws it, with the press and sail in `src/orchard-press.ts` and the planting in `src/orchard-trees.ts`. The concept is in `docs/orchard-arc`.
 
 ## Riding the trains
 
@@ -123,7 +123,7 @@ Walk north from either bank toward Cedar Rise and press T at the lift beneath As
 
 ## Prototype scope
 
-The 12 km by 3 km cylinder is modeled in the rotating reference frame, with a design capacity of 300,000. Aster Quay, the Meridian valley, the capital courts, the service decks beneath them, Hearth Fields, North Basin, Aft Works and station platforms have walkable surfaces. Other districts, woodlands, reservoirs and farms are simplified scenery for flight. Light and reflections are approximations. Buildings have no interiors yet. Characters and interactions are deferred.
+The 12 km by 3 km cylinder is modeled in the rotating reference frame, with a design capacity of 300,000. Aster Quay, the Meridian valley, the capital courts, the service decks beneath them, Hearth Fields, North Basin, Aft Works, Zenith Gardens, Orchard Arc and station platforms have walkable surfaces. Other districts, woodlands, reservoirs and farms are simplified scenery for flight. Light and reflections are approximations. Buildings have no interiors yet. Characters and interactions are deferred.
 
 ## Drawing cost
 
