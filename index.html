@@ -160,12 +160,33 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      background: radial-gradient(
-        circle at center,
-        transparent 0 42vmin,
-        #14100a 43vmin,
-        #000 48vmin
-      );
+      background: radial-gradient(circle,
+        transparent 32vmin, #21142a25 40vmin,
+        #160f2080 42vmin, #0d0c11 42.2vmin,
+        #a57945 42.45vmin, #21161a 42.7vmin,
+        #100e16 44vmin, #59422d 44.15vmin,
+        #08070b 44.4vmin, #020205 60vmin);
+    }
+    #scope::before, #scope::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      border-radius: 50%;
+    }
+    #scope::before {
+      width: 88vmin;
+      height: 88vmin;
+      background: repeating-conic-gradient(#edd2a3aa 0 .16deg, transparent .16deg 3deg),
+        repeating-conic-gradient(#edcb8a 0 .32deg, transparent .32deg 30deg);
+      mask: radial-gradient(circle, transparent 42.8vmin, black 42.9vmin 43.55vmin, transparent 43.65vmin);
+    }
+    #scope::after {
+      width: 84vmin;
+      height: 84vmin;
+      background: linear-gradient(#21192199, #21192199) center / 1px 100% no-repeat,
+        linear-gradient(#21192199, #21192199) center / 100% 1px no-repeat;
+      mask: radial-gradient(circle, transparent 2vmin, black 2.1vmin 5vmin, transparent 5.1vmin 37vmin, black 37.1vmin);
     }
     body:has(#scope:not([hidden])) #hud {
       background: none;

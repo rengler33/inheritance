@@ -1,3 +1,4 @@
+import { spine } from './spine'
 import { districts } from './districts'
 import { capitalDistrict, reflectingPool } from './capital'
 import { aftWorks } from './aft-scene'
@@ -132,6 +133,7 @@ export function build(scene: T.Scene) {
     return m.material
   }
   const core = tube(ship.spineRadius, L, 0, 0xfffae2, true)
+  spine(core)
   // Feathered halo around the axial daylight tube.
   const halo = new T.Mesh(
     new T.PlaneGeometry(410, L),

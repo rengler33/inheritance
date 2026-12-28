@@ -103,7 +103,7 @@ The working end of the ship, below Aft Terminal. Take the elevator down from the
 
 A loop of courts beside the Ring platform on the far side of the ship, directly above the quay. Take the Ring to Zenith Gardens and go through the Amber Gate in the back rail, or press J. The Sky Walk climbs to the Quay Eye, where E looks through a telescope trained on Aster Quay. Look around with the mouse or arrow keys, and press E or walk to step back. From there the path descends to the Moon Grove and the Violet Court, and returns to the gate.
 
-The layout is in `src/zenith.ts`. `src/zenith-scene.ts` is a plain blockout until the garden is modelled from `docs/zenith-gardens`.
+The layout is in `src/zenith.ts`. `src/zenith-scene.ts` draws it, with the planting, telescope and shared materials in the other `src/zenith-*.ts` files. `src/spine.ts` adds the surface detail that shows on the spine only through the telescope. The concept is in `docs/zenith-gardens`.
 
 ## Riding the trains
 
